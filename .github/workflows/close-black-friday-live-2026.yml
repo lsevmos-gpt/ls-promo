@@ -1,0 +1,174 @@
+name: Close Black Friday 2026 — targeted live homepage cleanup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/close-black-friday-live-2026.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: black-friday-2026-close-live
+  cancel-in-progress: false
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: main
+            url: https://liniyasporta.ru/
+            user: u3652448_new
+          - target: promo
+            url: https://promo.liniyasporta.ru/
+            user: u3652448_promo
+    env:
+      SITE: ${{ matrix.target }}
+      URL: ${{ matrix.url }}
+      REG_USER: ${{ matrix.user }}
+      REG_PASSWORD: ${{ matrix.target == 'main' && secrets.NEW_SITE_FTP_PASSWORD || secrets.PROMO_REG_PASSWORD }}
+      REG_HOST: server169.hosting.reg.ru
+    steps:
+      - name: Confirm campaign is over and prepare FTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(TZ=Europe/Moscow date +%Y%m%d)" -ge 20261129
+          test -n "$REG_PASSWORD"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          mkdir -p work
+
+      - name: Read current origin and public homepage before changing anything
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker=""
+          if [ "$SITE" = main ]; then marker="get .new-site-root.txt -o work/marker.txt;"; fi
+          lftp -u "$REG_USER","$REG_PASSWORD" "ftp://$REG_HOST:21" -e "
+            set cmd:fail-exit true;
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ftp:passive-mode true;
+            set ssl:verify-certificate no;
+            set net:max-retries 2;
+            set net:timeout 20;
+            cd /;
+            $marker
+            get index.html -o work/original.html;
+            bye
+          "
+          if [ "$SITE" = main ]; then test "$(tr -d '\r\n' < work/marker.txt)" = "new.liniyasporta.ru"; fi
+          curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 -H 'Cache-Control: no-cache' "$URL?bf-close-before=$GITHUB_RUN_ID" -o work/public-before.html
+          cmp -s work/original.html work/public-before.html
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p=Path('work/original.html')
+          s=p.read_bytes()
+          main=os.environ['SITE']=='main'
+          offers=(b'hp3-discount',b'hp3-friend') if main else (b'campaign--discount',b'campaign--friend')
+          assert all(x in s for x in offers), 'Existing offers missing: abort'
+          marker=re.compile(rb'<!-- BLACK FRIDAY 2026 BEGIN[^>]*-->.*?<!-- BLACK FRIDAY 2026 END -->',re.S)
+          matches=list(marker.finditer(s))
+          if not matches:
+              assert not re.search(rb'black-friday-2026|bf26-(?:home-)?feature',s,re.I), 'Unmarked campaign reference: abort'
+              out=s
+              print('Already clean: no upload needed')
+          else:
+              assert len(matches)==1, 'Expected exactly one marked temporary banner'
+              block=matches[0].group()
+              assert b'black-friday-2026' in block and b'bf26-' in block, 'Unexpected block: abort'
+              out=s[:matches[0].start()]+s[matches[0].end():]
+              assert not re.search(rb'black-friday-2026|bf26-(?:home-)?feature',out,re.I), 'Other campaign reference outside block: abort'
+              assert all(x in out and out.count(x)==s.count(x) for x in offers)
+              print('Only marked banner removed; remaining bytes unchanged')
+          Path('work/patched.html').write_bytes(out)
+          PY
+
+      - name: Preserve exact original homepage for rollback
+        uses: actions/upload-artifact@v4
+        with:
+          name: bf-close-original-${{ matrix.target }}-${{ github.run_id }}
+          path: work/original.html
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Recheck origin and upload only changed index.html
+        shell: bash
+        run: |
+          set -euo pipefail
+          if cmp -s work/original.html work/patched.html; then exit 0; fi
+          lftp -u "$REG_USER","$REG_PASSWORD" "ftp://$REG_HOST:21" -e "
+            set cmd:fail-exit true;
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ftp:passive-mode true;
+            set ssl:verify-certificate no;
+            set net:max-retries 2;
+            set net:timeout 20;
+            cd /;
+            get index.html -o work/recheck.html;
+            bye
+          "
+          cmp -s work/original.html work/recheck.html
+          lftp -u "$REG_USER","$REG_PASSWORD" "ftp://$REG_HOST:21" -e "
+            set cmd:fail-exit true;
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ftp:passive-mode true;
+            set ssl:verify-certificate no;
+            set net:max-retries 2;
+            set net:timeout 20;
+            cd /;
+            put work/patched.html -o index.html;
+            bye
+          "
+
+      - name: Verify real public HTML and existing offers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in 1 2 3 4 5; do
+            if curl -fsSL --connect-timeout 10 --max-time 35 -H 'Cache-Control: no-cache' "$URL?bf-close-after=$GITHUB_RUN_ID-$n" -o work/public-after.html && cmp -s work/patched.html work/public-after.html; then break; fi
+            test "$n" -lt 5
+            sleep 3
+          done
+          cmp -s work/patched.html work/public-after.html
+          ! grep -Eiq 'BLACK FRIDAY 2026 BEGIN|black-friday-2026|bf26-(home-)?feature' work/public-after.html
+          if [ "$SITE" = main ]; then
+            grep -Fq 'hp3-discount' work/public-after.html
+            grep -Fq 'hp3-friend' work/public-after.html
+          else
+            grep -Fq 'campaign--discount' work/public-after.html
+            grep -Fq 'campaign--friend' work/public-after.html
+          fi
+          echo "PASS: $URL; temporary banner absent, both existing offers unchanged."
+
+  verify-rules:
+    needs: close
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify campaign and legal URLs remain publicly available
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            https://promo.liniyasporta.ru/black-friday-2026/ \
+            https://promo.liniyasporta.ru/black-friday-2026/rules/ \
+            https://promo.liniyasporta.ru/black-friday-2026/rules/yagyaev/ \
+            https://promo.liniyasporta.ru/black-friday-2026/rules/korshunov/ \
+            https://docs.liniyasporta.ru/black-friday-2026/; do
+            status=$(curl -fsSL --retry 2 --connect-timeout 10 --max-time 35 -H 'Cache-Control: no-cache' "$url?bf-close-check=$GITHUB_RUN_ID" -o /tmp/bf-legal.html -w '%{http_code}')
+            test "$status" = 200
+            test -s /tmp/bf-legal.html
+            echo "PASS: HTTP $status $url"
+          done
