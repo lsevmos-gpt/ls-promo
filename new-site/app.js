@@ -22,6 +22,15 @@
   $$('#mobile-menu a').forEach(a => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMenu(); });
 
+  // Preserve the initial club's responsive image attributes; they must never
+  // be reused for a different club.
+  const clubImage = $('#club-image-link .club-image');
+  const initialClubId = $('.club-tab.active')?.dataset.club;
+  const clubImageAttrs = ['src', 'srcset', 'sizes', 'width', 'height'];
+  const initialClubImageAttrs = clubImage
+    ? Object.fromEntries(clubImageAttrs.map(name => [name, clubImage.getAttribute(name)]))
+    : null;
+
   const setClub = id => {
     const c = data.clubs.find(c => c.id === id);
     if (!c || !$('#club-panel')) return;
@@ -33,8 +42,20 @@
     });
     $('#club-panel').setAttribute('aria-labelledby', 'club-tab-' + id);
     $('#club-image-link').href = '/clubs/' + id + '/';
-    $('.club-image').src = c.image;
-    $('.club-image').alt = c.caption;
+    if (clubImage) {
+      // Clear responsive candidates and intrinsic dimensions from the previous club.
+      // Browsers otherwise prefer the old srcset even after src changes.
+      for (const name of clubImageAttrs.slice(1)) clubImage.removeAttribute(name);
+      if (id === initialClubId && initialClubImageAttrs?.srcset) {
+        for (const name of clubImageAttrs) {
+          const value = initialClubImageAttrs[name];
+          if (value !== null) clubImage.setAttribute(name, value);
+        }
+      } else {
+        clubImage.src = c.image;
+      }
+      clubImage.alt = c.caption;
+    }
     $('#club-photo-caption').textContent = c.caption;
     $('#club-title').textContent = c.street;
     $('#club-card').textContent = c.card;
