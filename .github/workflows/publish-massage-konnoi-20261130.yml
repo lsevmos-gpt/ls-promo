@@ -110,3 +110,66 @@ jobs:
           git add -- new-site/index.html "new-site/$asset"
           git commit -m 'Sync verified live homepage and original EVMOS massage room photo'
           git push origin HEAD:refs/heads/main
+
+  recover_source_sync:
+    if: github.repository == 'lsevmos-gpt/ls-promo' && contains(github.event.head_commit.message, '[sync-massage-konnoi-20261130]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch verified production homepage and original asset (no hosting writes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/massage-source
+          asset='assets/images/massage-konnoi-25a-evmos-630abbdc51b8.webp'
+          curl -fsS --retry 2 --connect-timeout 10 --max-time 60 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/?massage-source-sync=$GITHUB_RUN_ID" -o /tmp/massage-source/index.html
+          curl -fsS --retry 2 --connect-timeout 10 --max-time 60 "https://liniyasporta.ru/$asset" -o /tmp/massage-source/photo.webp
+          echo '630abbdc51b8edcb7f8311eee6de94e06e626d3141d09eb348034326dcc4fcd9  /tmp/massage-source/photo.webp' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('/tmp/massage-source/index.html').read_text()
+          section=re.search(r'<section\b[^>]*\bid="massage"[^>]*>.*?</section>',s,re.S)
+          assert section and 'id="liniya-progressa"' in s
+          assert section.group().count('src="/assets/images/massage-konnoi-25a-evmos-630abbdc51b8.webp"')==1
+          print("Verified current homepage with both the massage photo and Liniya Progressa")
+          PY
+      - name: Safely synchronize source to current main, retrying only safe non-fast-forward conflicts
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset='assets/images/massage-konnoi-25a-evmos-630abbdc51b8.webp'
+          original_blob='cf6225b7d994d7ddcb005db50cf5d917ae3c431e'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin refs/heads/main
+            git checkout -B sync-massage-source FETCH_HEAD
+            current="$(git hash-object new-site/index.html)"
+            live="$(git hash-object /tmp/massage-source/index.html)"
+            if [[ "$current" != "$original_blob" && "$current" != "$live" ]]; then
+              echo '::error::Homepage source changed independently; not overwriting concurrent edits.'
+              exit 1
+            fi
+            if [[ -f "new-site/$asset" ]]; then
+              cmp "new-site/$asset" /tmp/massage-source/photo.webp
+            fi
+            cp /tmp/massage-source/index.html new-site/index.html
+            mkdir -p "$(dirname "new-site/$asset")"
+            cp /tmp/massage-source/photo.webp "new-site/$asset"
+            git add -- new-site/index.html "new-site/$asset"
+            if git diff --cached --quiet; then
+              echo 'GitHub already matches verified production'
+              exit 0
+            fi
+            git commit -m 'Sync verified live homepage and original EVMOS massage room photo'
+            if git push origin HEAD:refs/heads/main; then
+              echo 'Source sync completed without hosting writes'
+              exit 0
+            fi
+          done
+          echo '::error::Concurrent updates prevented synchronization; production unchanged.'
+          exit 1
