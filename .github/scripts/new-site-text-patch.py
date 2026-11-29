@@ -25,6 +25,7 @@ NEW_FITNESS_POSTER = re.compile(r'new-site/assets/images/fitness-hero-([a-f0-9]{
 NEW_FITNESS_VIDEO = re.compile(r'new-site/assets/video/fitness-hero-([a-f0-9]{10})\.mp4')
 NEW_TORNADO_LOGO = re.compile(r'new-site/directions/mma/tornado/assets/tornado-official-(dark|light)\.png')
 NEW_TORNADO_COACH = re.compile(r'new-site/directions/mma/tornado/assets/coach-pasechnik-([a-f0-9]{10})\.webp')
+NEW_TORNADO_FAVICON = re.compile(r'new-site/directions/mma/tornado/assets/tornado-favicon-(32|180)-([a-f0-9]{10})\.png')
 TORNADO_LOGO_HASHES = {'dark': 'd80e2295f6d51d850756f8f0e5dcb40f326931db1237d15cf86349958815ba5a', 'light': 'fda16661dd713a0d2ba1893f3339e77ec1c749f149d56f3f57cad374e00105a3'}
 
 def git(*args):
@@ -49,7 +50,8 @@ def prepare():
         new_campaign_image = status == 'A' and NEW_CAMPAIGN_IMAGE.fullmatch(path)
         new_tornado_logo = status == 'A' and NEW_TORNADO_LOGO.fullmatch(path)
         new_tornado_coach = status == 'A' and NEW_TORNADO_COACH.fullmatch(path)
-        new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_graded_club_image
+        new_tornado_favicon = status == 'A' and NEW_TORNADO_FAVICON.fullmatch(path)
+        new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_tornado_favicon or new_graded_club_image
         new_media = new_image or new_fitness_video
         new_profile = status == 'A' and NEW_TRAINER_HTML.fullmatch(path)
         existing_text = status == 'M' and ALLOWED.fullmatch(path)
@@ -64,7 +66,12 @@ def prepare():
                 valid_jpeg = path.endswith('.jpg') and body.startswith(b'\xff\xd8') and body.endswith(b'\xff\xd9')
                 valid_tornado_png = (new_tornado_logo and body.startswith(b'\x89PNG\r\n\x1a\n')
                                      and sha256(body).hexdigest() == TORNADO_LOGO_HASHES[new_tornado_logo.group(1)])
-                if (not (valid_webp or valid_jpeg or valid_tornado_png)
+                valid_tornado_favicon = (new_tornado_favicon and body.startswith(b'\x89PNG\r\n\x1a\n')
+                                          and len(body) >= 24 and body[12:16] == b'IHDR'
+                                          and int.from_bytes(body[16:20], 'big') == int(new_tornado_favicon.group(1))
+                                          and int.from_bytes(body[20:24], 'big') == int(new_tornado_favicon.group(1))
+                                          and sha256(body).hexdigest()[:10] == new_tornado_favicon.group(2))
+                if (not (valid_webp or valid_jpeg or valid_tornado_png or valid_tornado_favicon)
                         or (new_trainer_image and new_trainer_image.group(1) != sha256(body).hexdigest()[:10])
                         or (new_fitness_poster and new_fitness_poster.group(1) != sha256(body).hexdigest()[:10])
                         or (new_graded_club_image and (not valid_webp or new_graded_club_image.group(1) != sha256(body).hexdigest()[:10]))
