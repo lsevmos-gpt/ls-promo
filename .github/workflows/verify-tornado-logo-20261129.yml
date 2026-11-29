@@ -1,0 +1,33 @@
+name: Verify Tornado hero logo correction (read only)
+on:
+  push:
+    branches: [verify-tornado-logo-20261129]
+    paths: ['.github/workflows/verify-tornado-logo-20261129.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the exact deployed Tornado page
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in 1 2 3; do
+            if curl -fsS --connect-timeout 10 --max-time 35 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/directions/mma/tornado/?logo-verify=${GITHUB_RUN_ID}-$n" -o /tmp/tornado-live.html && cmp -s /tmp/tornado-live.html new-site/directions/mma/tornado/index.html; then break; fi
+            sleep 2
+          done
+          cmp -s /tmp/tornado-live.html new-site/directions/mma/tornado/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('/tmp/tornado-live.html').read_text()
+          header=re.search(r'<header.*?</header>',s,re.S).group()
+          hero=re.search(r'<section class="hero".*?</section>',s,re.S).group()
+          assert header.count('tornado-official-dark.png') == 1
+          assert 'tornado-official-light.png' not in hero
+          assert 'ММА для детей и подростков' in hero
+          print('PASS: exact HTTPS page; original header logo preserved; duplicate hero logo removed.')
+          PY
