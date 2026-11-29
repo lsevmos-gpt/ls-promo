@@ -1,0 +1,54 @@
+name: Prepare and publish Tornado WEST (targeted REG.RU release)
+on:
+  push:
+    branches: [main, release-tornado-2026-11-29]
+    paths:
+      - '.github/workflows/publish-tornado-20261129.yml'
+      - '.release/tornado/**'
+      - 'new-site/directions/mma/tornado/**'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/release-tornado-2026-11-29' && contains(github.event.head_commit.message, '[prepare-tornado-20261129]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate archive and integrate approved page
+        run: python3 .github/scripts/prepare-tornado-release.py
+      - name: Commit only prepared release
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- new-site .release/tornado
+          git commit -m 'Prepare approved Tornado WEST v0.4 and targeted navigation'
+          git push origin HEAD:refs/heads/release-tornado-2026-11-29
+  publish:
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish-tornado-20261129]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: linea-sporta-new-site-ftps
+      cancel-in-progress: false
+    env:
+      REG_PASSWORD: ${{ secrets.NEW_SITE_FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Install FTPS client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Verify live origin, back up, upload only release, check HTTPS
+        run: python3 .github/scripts/publish-tornado-release.py
+      - name: Preserve original navigation files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tornado-original-navigation-${{ github.run_id }}
+          path: tornado-live-backup/
+          if-no-files-found: warn
+          retention-days: 7
