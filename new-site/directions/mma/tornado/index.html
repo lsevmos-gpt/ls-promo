@@ -174,6 +174,14 @@ html{scroll-padding-top:104px}
 html.hero-video-open,html.hero-video-open body{overflow:hidden}
 @media(max-width:760px){.hero-video-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);padding:12px}.hero-video-top{gap:10px;margin-bottom:10px}.hero-video-close{width:38px;height:38px}.hero-video-dialog video{max-height:70dvh}}
 
+
+/* v0.11 — compact editorial training photograph */
+.story{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5.2vw,72px);align-items:center;margin-top:clamp(28px,3.8vw,48px)}
+.story figure{position:relative;width:100%;max-width:600px;aspect-ratio:3/2;overflow:hidden;margin:0;background:#202020}
+.story figure img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:cover;object-position:50% 70%;transform:scale(1.16);transform-origin:50% 94%}
+.story>div{min-width:0;max-width:540px}
+@media(max-width:760px){.story{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:28px}.story figure{max-width:none;aspect-ratio:3/2}.story figure img{transform:scale(1.12);transform-origin:50% 94%}}
+
 </style>
 <meta content="https://liniyasporta.ru/directions/mma/tornado/assets/hero.webp" property="og:image"/><link rel="icon" href="/assets/favicons/v1/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicons/v1/favicon-32.png" type="image/png" sizes="32x32">
