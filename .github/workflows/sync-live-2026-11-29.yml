@@ -1,0 +1,209 @@
+name: Import current liniyasporta.ru public site (source only)
+on:
+  push:
+    branches: [sync-live-2026-11-29]
+    paths: ['.github/workflows/sync-live-2026-11-29.yml']
+permissions:
+  contents: write
+concurrency:
+  group: liniyasporta-source-only-import
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.repository == 'lsevmos-gpt/ls-promo' && github.ref == 'refs/heads/sync-live-2026-11-29'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and verify production origin (no FTP writes)
+        env:
+          REG_PASSWORD: ${{ secrets.NEW_SITE_FTP_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$REG_PASSWORD"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          mkdir -p /tmp/ls-origin
+          lftp -u "u3652448_new","$REG_PASSWORD" "ftp://server169.hosting.reg.ru:21" -e 'set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:passive-mode true; set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20; cd /; get .new-site-root.txt -o /tmp/ls-origin/marker.txt; get index.html -o /tmp/ls-origin/index.html; get .htaccess -o /tmp/ls-origin/htaccess; bye'
+          test "$(tr -d '\r\n' < /tmp/ls-origin/marker.txt)" = 'new.liniyasporta.ru'
+          curl -fsS --retry 2 --connect-timeout 10 --max-time 60 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/?source-sync=$GITHUB_RUN_ID" -o /tmp/ls-origin/public-index.html
+          cmp -s /tmp/ls-origin/index.html /tmp/ls-origin/public-index.html
+          echo 'Verified production FTP root and exact HTTPS homepage; no server changes.'
+      - name: Recover current public static pages and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from urllib.parse import urljoin, urlsplit, unquote, quote
+          from urllib.request import Request, urlopen
+          from html.parser import HTMLParser
+          from concurrent.futures import ThreadPoolExecutor
+          from collections import Counter
+          import subprocess, re, hashlib, json, os, xml.etree.ElementTree as ET
+          
+          base = 'https://liniyasporta.ru/'
+          root = Path('new-site')
+          allowed_dirs = {'assets','data','cards','clubs','directions','fitness','trainers','404'}
+          root_files = {'index.html','404.html','robots.txt','sitemap.xml','styles.css','app.js','favicon.ico','manifest.json','site.webmanifest'}
+          exts = {'.html','.css','.js','.json','.xml','.txt','.webmanifest','.jpg','.jpeg','.png','.webp','.avif','.gif','.svg','.ico','.woff','.woff2','.ttf','.mp4','.webm','.pdf'}
+          media_ext = {'.jpg','.jpeg','.png','.webp','.avif','.gif','.svg','.ico','.woff','.woff2','.ttf','.mp4','.webm','.pdf'}
+          blocked = re.compile(r'(^|/)(?:[^/]*?(?:backup|private|secret|credential|password|token|dump|archive|config|session|debug|logfile|users|clients|customers|orders)[^/]*)(/|$)',re.I)
+          tracked = set(subprocess.check_output(['git','ls-files','-z','new-site']).decode().split('\0'))
+          tracked = {p[len('new-site/'):] for p in tracked if p.startswith('new-site/')}
+          def norm(u, context=base):
+              try:
+                  p = urlsplit(urljoin(context,u.strip()))
+                  if p.scheme != 'https' or p.netloc != 'liniyasporta.ru':
+                      return None
+                  path = unquote(p.path)
+                  if '\\' in path or '\x00' in path or any(x in ('.','..') or x.startswith('.') for x in path.split('/') if x) or blocked.search(path):
+                      return None
+                  path = path.lstrip('/')
+                  if not path or path.endswith('/'): path += 'index.html'
+                  if len(path)>300 or not re.fullmatch(r'[\w./@+()-]+',path): return None
+                  ext = PurePosixPath(path).suffix.lower()
+                  if ext not in exts: return None
+                  if path not in root_files and path.split('/')[0] not in allowed_dirs: return None
+                  # Public JSON is limited to already published versioned data files or an explicit page reference.
+                  if ext=='.json' and path not in tracked and not path.startswith(('assets/','data/')): return None
+                  return path
+              except Exception:
+                  return None
+          def public_url(path):
+              if path=='index.html': return base
+              if path.endswith('/index.html'): return base+quote(path[:-len('index.html')],safe='/@()+-')
+              return base+quote(path,safe='/@()+-')
+          class Links(HTMLParser):
+              def __init__(self): super().__init__(convert_charrefs=True); self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  for k,v in attrs:
+                      if not v: continue
+                      if k in ('href','src','poster','data-src','data-poster','data-image','data-video','data-original'):
+                          self.links.append(v)
+                      elif k=='srcset':
+                          self.links.extend(x.strip().split()[0] for x in v.split(',') if x.strip())
+          def discover(path, blob):
+              ext=PurePosixPath(path).suffix.lower()
+              if ext not in {'.html','.css','.js','.json','.xml','.webmanifest'}: return set()
+              s=blob.decode('utf-8',errors='replace')
+              refs=[]
+              if ext=='.html':
+                  p=Links()
+                  try: p.feed(s); refs+=p.links
+                  except Exception: pass
+              if ext=='.xml':
+                  try:
+                      refs.extend(x.text.strip() for x in ET.fromstring(s).iter() if x.tag.split('}')[-1]=='loc' and x.text)
+                  except Exception: pass
+              refs+=re.findall(r'''url\(\s*['"]?([^'")\s]+)''',s,re.I)
+              refs+=re.findall(r'''["']((?:https://liniyasporta\.ru/|/(?:assets|data|fitness|trainers|clubs|directions|cards)/)[^"'<>\\\s]+)["']''',s)
+              return {p for x in refs if (p:=norm(x,public_url(path)))}
+          def fetch(path):
+              url=public_url(path)
+              ext=PurePosixPath(path).suffix.lower()
+              try:
+                  req=Request(url,headers={'User-Agent':'LineaSportaSourceSync/1.0','Cache-Control':'no-cache','Accept-Encoding':'identity'})
+                  with urlopen(req, timeout=30) as r:
+                      end=urlsplit(r.geturl())
+                      if end.scheme!='https' or end.netloc!='liniyasporta.ru' or norm(r.geturl())!=path:
+                          return path,None,'redirect'
+                      if r.status != 200: return path,None,'status'
+                      ct=r.headers.get_content_type()
+                      maxlen=95*1024*1024
+                      if int(r.headers.get('Content-Length','0'))>maxlen: return path,None,'too large'
+                      b=r.read(maxlen+1)
+                      if not b or len(b)>maxlen: return path,None,'empty or too large'
+                      if ext=='.html':
+                          if ct!='text/html' or b'<html' not in b[:5000].lower(): return path,None,'not html'
+                          if path!='404.html' and path!='404/index.html' and (b'<title>404' in b[:10000].lower() or b'<title>error 404' in b[:10000].lower()): return path,None,'error page'
+                      elif ct in ('text/html','application/xhtml+xml'): return path,None,'html fallback'
+                      if ext=='.json':
+                          try: json.loads(b)
+                          except Exception: return path,None,'invalid json'
+                      if ext=='.xml':
+                          try: ET.fromstring(b)
+                          except Exception: return path,None,'invalid xml'
+                      if ext=='.png' and not b.startswith(b'\x89PNG\r\n\x1a\n'): return path,None,'bad png'
+                      if ext in ('.jpg','.jpeg') and not b.startswith(b'\xff\xd8'): return path,None,'bad jpeg'
+                      if ext=='.webp' and not (b[:4]==b'RIFF' and b[8:12]==b'WEBP'): return path,None,'bad webp'
+                      if ext=='.mp4' and b[4:8]!=b'ftyp': return path,None,'bad mp4'
+                      if ext in ('.woff','.woff2') and b[:4] not in (b'wOFF',b'wOF2'): return path,None,'bad font'
+                      return path,b,None
+              except Exception as e:
+                  return path,None,type(e).__name__
+          
+          seeds={p for p in tracked if norm(public_url(p))==p}
+          seeds.update(('index.html','fitness/index.html','robots.txt','sitemap.xml'))
+          pending=seeds
+          seen=set()
+          ok={}
+          miss={}
+          changed=0
+          while pending:
+              batch=sorted(pending-seen)
+              if not batch: break
+              if len(seen)+len(batch)>2500: raise RuntimeError('Public crawl exceeded bounded scope')
+              seen.update(batch)
+              pending=set()
+              with ThreadPoolExecutor(max_workers=8) as pool:
+                  for path,blob,error in pool.map(fetch,batch):
+                      if error: miss[path]=error; continue
+                      if path=='index.html' and blob!=Path('/tmp/ls-origin/index.html').read_bytes():
+                          raise RuntimeError('Production homepage changed during snapshot')
+                      target=root/path
+                      # Only public HTTPS responses are written to the public repository.
+                      if not target.is_file() or target.read_bytes()!=blob:
+                          target.parent.mkdir(parents=True,exist_ok=True)
+                          target.write_bytes(blob)
+                          changed+=1
+                      ok[path]=hashlib.sha256(blob).hexdigest()
+                      pending.update(discover(path,blob)-seen)
+          for essential in ['index.html','fitness/index.html','robots.txt','sitemap.xml']:
+              if essential not in ok: raise RuntimeError('Missing required live public file: '+essential)
+          # Keep existing tracked nonpublic server configuration unless it passes a strict public directive filter.
+          # Never import PHP, env files, backups, user data or server secrets.
+          ht=Path('/tmp/ls-origin/htaccess').read_bytes()
+          htstatus='unchanged' if (root/'.htaccess').read_bytes()==ht else 'requires separate review'
+          if htstatus!='unchanged':
+              # Only import ordinary public routing/cache directives. Deny credentials, local paths and arbitrary module code.
+              s=ht.decode('utf-8',errors='strict')
+              safe_directive=re.compile(r'^(?:DirectoryIndex|ErrorDocument|AddOutputFilterByType|AddType|Header|RewriteEngine|RewriteBase|RewriteCond|RewriteRule|Redirect|RedirectMatch|Options|DirectorySlash|ExpiresActive|ExpiresDefault|ExpiresByType|<IfModule|</IfModule>|<FilesMatch|</FilesMatch>|<Files|</Files>|<If|</If>)\b',re.I)
+              forbidden=re.compile(r'(?i)password|passwd|secret|token|credential|authorization|setenv|authuser|api[_-]?key|/var/|/home/|/etc/|/srv/|/tmp/|proxy:|\\x00')
+              lines=[x.strip() for x in s.splitlines() if x.strip() and not x.lstrip().startswith('#')]
+              # Comments can contain internal notes; require all bytes to pass sensitive-value screening.
+              if len(ht)<32768 and not forbidden.search(s) and all(safe_directive.match(x) or x in ('</IfModule>','</FilesMatch>','</Files>','</If>') for x in lines):
+                  (root/'.htaccess').write_bytes(ht)
+                  htstatus='copied after directive screening'
+              else:
+                  print('NOTICE: .htaccess changed; not copied to the public repository; manual review required.')
+          print('PUBLIC_VERIFIED',len(ok),'CHANGED',changed,'SKIPPED',len(miss),'HTACCESS',htstatus)
+          for path in ('index.html','fitness/index.html','robots.txt','sitemap.xml','fitness/raspisanie/index.html'):
+              print('FILE',path,'SHA256',ok.get(path,'not captured'))
+          print('SKIP_COUNTS',dict(Counter(miss.values())))
+          # No deletions: redirects/unavailable old tracked files are retained for review, not overwritten with a fallback.
+          report={'domain':'liniyasporta.ru','verified_public_files':len(ok),'changed_files':changed,'skipped_count':len(miss),'skipped_paths':{p:e for p,e in sorted(miss.items()) if p in tracked},'htaccess':htstatus,'sha256':ok,'scope':'public static assets only; no server-side PHP or credentials; no deletions'}
+          Path('/tmp/ls-origin/public-manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          if root.joinpath('index.html').read_bytes()!=Path('/tmp/ls-origin/public-index.html').read_bytes():
+              raise RuntimeError('Homepage byte comparison failed')
+          
+          PY
+      - name: Save verification manifest (public paths and checksums only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-source-sync-manifest
+          path: /tmp/ls-origin/public-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Commit only public website files to review branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- new-site
+          git diff --cached --stat
+          if git diff --cached --quiet; then echo 'Public source already matches'; exit 0; fi
+          git commit -m 'Sync verified live public website into GitHub (source only)'
+          git push origin HEAD:refs/heads/sync-live-2026-11-29
