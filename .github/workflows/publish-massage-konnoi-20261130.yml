@@ -1,0 +1,112 @@
+name: Targeted massage photo — 1st Konnoy Armii 25A
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-massage-konnoi-20261130.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linea-sporta-new-site-ftps
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'lsevmos-gpt/ls-promo' && contains(github.event.head_commit.message, '[publish-massage-konnoi-20261130]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    env:
+      REG_PASSWORD: ${{ secrets.NEW_SITE_FTP_PASSWORD }}
+      SOURCE_URL: https://evmos.pro/assets/web-liniya-massage-room.webp
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch original photo and prepare a verified production backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$REG_PASSWORD"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          mkdir -p massage-live-backup massage-update
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 --max-time 60 "$SOURCE_URL" -o massage-update/photo.webp
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          b = Path("massage-update/photo.webp").read_bytes()
+          assert 1000 < len(b) < 20_000_000 and b[:4] == b"RIFF" and b[8:12] == b"WEBP", "Source is not a valid WebP image"
+          assert int.from_bytes(b[4:8], "little") + 8 == len(b), "Truncated WebP"
+          h = hashlib.sha256(b).hexdigest()
+          path = f"assets/images/massage-konnoi-25a-evmos-{h[:12]}.webp"
+          Path("massage-update/asset-path.txt").write_text(path)
+          print("Original EVMOS image SHA256:", h, "bytes:", len(b))
+          PY
+          lftp -u "u3652448_new","$REG_PASSWORD" "ftp://server169.hosting.reg.ru:21" -e 'set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:passive-mode true; set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20; cd /; get .new-site-root.txt -o massage-update/marker.txt; get index.html -o massage-live-backup/index.html; bye'
+          test "$(tr -d '\r\n' < massage-update/marker.txt)" = 'new.liniyasporta.ru'
+          curl -fsS --retry 2 --connect-timeout 10 --max-time 60 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/?massage-backup=$GITHUB_RUN_ID" -o massage-update/public-before.html
+          cmp massage-live-backup/index.html massage-update/public-before.html
+          echo 'Verified physical FTP root and current live homepage'
+      - name: Prepare single-image replacement without changing other content
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          old = Path("massage-live-backup/index.html").read_bytes()
+          path = Path("massage-update/asset-path.txt").read_text()
+          section = re.search(rb'<section\b[^>]*\bid="massage"[^>]*>.*?</section>', old, re.S)
+          assert section, "Production massage section not found"
+          cards = re.findall(rb'<a\b[^>]*href="https://massage\.liniyasporta\.ru/clubs/1-konnoi-armii-25a/"[^>]*>\s*(<img\b[^>]*>)', section.group(), re.S)
+          assert len(cards)==1, "Expected exactly one massage card image for 25A"
+          tag=cards[0]
+          expected=b'src="/assets/images/home-6-dsc09996_2x.webp"'
+          assert tag.count(expected)==1 and b"srcset=" not in tag, "Image differs from expected production value; refusing to overwrite"
+          alt='alt="1-й Конной Армии, 25А · тренажёрный зал"'.encode()
+          assert tag.count(alt)==1, "Expected image description differs"
+          newtag=tag.replace(expected, ('src="/'+path+'"').encode()).replace(alt, 'alt="Массажный кабинет клуба «Линия спорта» на 1-й Конной Армии, 25А"'.encode())
+          assert old.count(tag)==1, "Image tag is not unique"
+          updated=old.replace(tag,newtag,1)
+          assert updated.replace(newtag,tag,1)==old
+          assert (b'id="liniya-progressa"' in old)==(b'id="liniya-progressa"' in updated)
+          Path("massage-update/index.html").write_bytes(updated)
+          print("Prepared exact one-tag patch; all other homepage bytes unchanged")
+          PY
+      - name: Preserve original live homepage
+        uses: actions/upload-artifact@v4
+        with:
+          name: massage-konnoi-original-homepage-${{ github.run_id }}
+          path: massage-live-backup/index.html
+          retention-days: 7
+      - name: Upload original asset and replace only current homepage
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="$(cat massage-update/asset-path.txt)"
+          [[ "$asset" =~ ^assets/images/massage-konnoi-25a-evmos-[0-9a-f]{12}\.webp$ ]]
+          ftp() {
+            lftp -u "u3652448_new","$REG_PASSWORD" "ftp://server169.hosting.reg.ru:21" -e "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:passive-mode true; set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20; cd /; $1; bye"
+          }
+          ftp "put massage-update/photo.webp -o $asset"
+          curl -fsS --retry 2 --connect-timeout 10 --max-time 45 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/$asset" -o massage-update/public-photo.webp
+          cmp massage-update/photo.webp massage-update/public-photo.webp
+          ftp 'get index.html -o massage-update/origin-recheck.html'
+          cmp massage-live-backup/index.html massage-update/origin-recheck.html
+          ftp "put massage-update/index.html -o .massage-index-$GITHUB_RUN_ID.tmp; mv .massage-index-$GITHUB_RUN_ID.tmp index.html"
+          ftp 'get index.html -o massage-update/origin-after.html'
+          cmp massage-update/index.html massage-update/origin-after.html
+          curl -fsS --retry 3 --connect-timeout 10 --max-time 60 -H 'Cache-Control: no-cache' "https://liniyasporta.ru/?massage-release=$GITHUB_RUN_ID" -o massage-update/public-after.html
+          cmp massage-update/index.html massage-update/public-after.html
+          echo "Published and verified exact one-tag patch and original image at https://liniyasporta.ru/$asset"
+      - name: Synchronize only verified production homepage and image back to GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="$(cat massage-update/asset-path.txt)"
+          cp massage-update/index.html new-site/index.html
+          mkdir -p "$(dirname "new-site/$asset")"
+          cp massage-update/photo.webp "new-site/$asset"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- new-site/index.html "new-site/$asset"
+          git commit -m 'Sync verified live homepage and original EVMOS massage room photo'
+          git push origin HEAD:refs/heads/main
