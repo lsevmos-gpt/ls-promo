@@ -1,3 +1,43 @@
+# BEGIN LS SEO MAIN
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^(?:www\.)?liniyasporta\.ru(?::[0-9]+)?$ [NC]
+RewriteRule ^ - [R=404,L]
+
+RewriteRule ^oferta/?$ https://docs.liniyasporta.ru/oferta/ [R=301,L]
+RewriteRule ^rules/?$ https://docs.liniyasporta.ru/rules/ [R=301,L]
+RewriteRule ^safetyrules/?$ https://docs.liniyasporta.ru/safetyrules/ [R=301,L]
+RewriteRule ^privacy/?$ https://docs.liniyasporta.ru/privacy/ [R=301,L]
+RewriteRule ^agreement/?$ https://docs.liniyasporta.ru/agreement/ [R=301,L]
+RewriteRule ^zaly/club1/?$ https://liniyasporta.ru/clubs/heroes/ [R=301,L]
+RewriteRule ^zaly/club2/?$ https://liniyasporta.ru/clubs/kuibysheva/ [R=301,L]
+RewriteRule ^zaly/club3/?$ https://liniyasporta.ru/clubs/konnoi/ [R=301,L]
+RewriteRule ^trenera/?$ https://liniyasporta.ru/trainers/ [R=301,L]
+RewriteRule ^trenera/trainer4/?$ https://liniyasporta.ru/trainers/trainer4/ [R=301,L]
+RewriteRule ^trenera/trainer2/?$ https://liniyasporta.ru/trainers/trainer2/ [R=301,L]
+RewriteRule ^trenera/trainer1/?$ https://liniyasporta.ru/trainers/trainer1/ [R=301,L]
+RewriteRule ^trenera/trainer12_haal/?$ https://liniyasporta.ru/trainers/trainer12_haal/ [R=301,L]
+RewriteRule ^trenera/trainer27/?$ https://liniyasporta.ru/trainers/trainer27/ [R=301,L]
+RewriteRule ^trenera/trainer9/?$ https://liniyasporta.ru/trainers/trainer9/ [R=301,L]
+RewriteRule ^trenera/trainer10/?$ https://liniyasporta.ru/trainers/trainer10/ [R=301,L]
+RewriteRule ^trenera/trainer10_ohoo/?$ https://liniyasporta.ru/trainers/trainer10_ohoo/ [R=301,L]
+RewriteRule ^trenera/trainer12_yxpa/?$ https://liniyasporta.ru/trainers/trainer12_yxpa/ [R=301,L]
+RewriteRule ^trenera/trainer24/?$ https://liniyasporta.ru/trainers/trainer24/ [R=301,L]
+RewriteRule ^trenera/trainer26/?$ https://liniyasporta.ru/trainers/trainer26/ [R=301,L]
+RewriteRule ^trenera/trainer13/?$ https://liniyasporta.ru/trainers/trainer13/ [R=301,L]
+RewriteRule ^trenera/trainer17/?$ https://liniyasporta.ru/trainers/trainer17/ [R=301,L]
+RewriteRule ^trenera/trainer23_addt/?$ https://liniyasporta.ru/trainers/trainer23_addt/ [R=301,L]
+RewriteRule ^trenera/trainer18/?$ https://liniyasporta.ru/trainers/trainer18/ [R=301,L]
+RewriteRule ^trenera/trainer15/?$ https://liniyasporta.ru/trainers/trainer15/ [R=301,L]
+RewriteRule ^trenera/trainer19/?$ https://liniyasporta.ru/trainers/trainer19/ [R=301,L]
+RewriteRule ^trenera/trainer20/?$ https://liniyasporta.ru/trainers/trainer20/ [R=301,L]
+RewriteRule ^trenera/trainer25/?$ https://liniyasporta.ru/trainers/trainer25/ [R=301,L]
+RewriteRule ^promotion/discount/?$ https://promo.liniyasporta.ru/ [R=301,L]
+RewriteRule ^promotion/graphite_start/?$ https://promo.liniyasporta.ru/graphite-start/ [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^www\.liniyasporta\.ru(?::[0-9]+)?$ [NC]
+RewriteRule ^ https://liniyasporta.ru%{REQUEST_URI} [R=301,L]
+# END LS SEO MAIN
+
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
@@ -6,7 +46,7 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+
   <FilesMatch "\.(html|css|js|json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

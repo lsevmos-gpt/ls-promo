@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /
-Sitemap: https://new.liniyasporta.ru/sitemap.xml
+Allow: /
+
+Sitemap: https://liniyasporta.ru/sitemap.xml
