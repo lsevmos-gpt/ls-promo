@@ -22,6 +22,7 @@ NEW_FITBOXING_HTML = 'new-site/directions/fitboxing/index.html'
 NEW_CLUB_MEDIA = re.compile(r'new-site/assets/images/6d-(?:01|03|04|08|10|13|17|23|41|81|82|111)-[a-z0-9-]+-20261105\.jpg')
 NEW_GRADED_CLUB_IMAGE = re.compile(r'new-site/assets/images/club-photo-(?:konnoi|kuibysheva)-[a-z0-9-]+-([a-f0-9]{10})\.webp')
 NEW_MASSAGE_HEROES_IMAGE = re.compile(r'new-site/assets/images/massage-heroes-6d-(?:480|800|1672)-([a-f0-9]{10})\.webp')
+NEW_FITBOXING_IMAGE = re.compile(r'new-site/assets/images/fitboxing-(?:hero|mobile|coach|emotion|zone|impact|kick|logo-white|logo-dark)-([a-f0-9]{10})\.webp')
 NEW_CAMPAIGN_IMAGE = re.compile(r'new-site/assets/campaigns/black-friday-2026-(?:hero|card|mobile)\.webp')
 NEW_FITNESS_POSTER = re.compile(r'new-site/assets/images/fitness-hero-([a-f0-9]{10})\.jpg')
 NEW_FITNESS_VIDEO = re.compile(r'new-site/assets/video/fitness-hero-([a-f0-9]{10})\.mp4')
@@ -50,11 +51,12 @@ def prepare():
         new_fitness_video = status == 'A' and NEW_FITNESS_VIDEO.fullmatch(path)
         new_graded_club_image = status == 'A' and NEW_GRADED_CLUB_IMAGE.fullmatch(path)
         new_massage_heroes_image = status == 'A' and NEW_MASSAGE_HEROES_IMAGE.fullmatch(path)
+        new_fitboxing_image = status == 'A' and NEW_FITBOXING_IMAGE.fullmatch(path)
         new_campaign_image = status == 'A' and NEW_CAMPAIGN_IMAGE.fullmatch(path)
         new_tornado_logo = status == 'A' and NEW_TORNADO_LOGO.fullmatch(path)
         new_tornado_coach = status == 'A' and NEW_TORNADO_COACH.fullmatch(path)
         new_tornado_favicon = status == 'A' and NEW_TORNADO_FAVICON.fullmatch(path)
-        new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_tornado_favicon or new_graded_club_image or new_massage_heroes_image
+        new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_tornado_favicon or new_graded_club_image or new_massage_heroes_image or new_fitboxing_image
         new_media = new_image or new_fitness_video
         new_profile = status == 'A' and NEW_TRAINER_HTML.fullmatch(path)
         new_fitboxing = status == 'A' and path == NEW_FITBOXING_HTML
@@ -79,6 +81,7 @@ def prepare():
                         or (new_trainer_image and new_trainer_image.group(1) != sha256(body).hexdigest()[:10])
                         or (new_fitness_poster and new_fitness_poster.group(1) != sha256(body).hexdigest()[:10])
                         or (new_massage_heroes_image and (not valid_webp or new_massage_heroes_image.group(1) != sha256(body).hexdigest()[:10]))
+                        or (new_fitboxing_image and (not valid_webp or new_fitboxing_image.group(1) != sha256(body).hexdigest()[:10]))
                         or (new_graded_club_image and (not valid_webp or new_graded_club_image.group(1) != sha256(body).hexdigest()[:10]))
                         or (new_tornado_coach and (not valid_webp or new_tornado_coach.group(1) != sha256(body).hexdigest()[:10]))):
                     raise SystemExit('Invalid or incorrectly fingerprinted trainer/fitness image: ' + path)
