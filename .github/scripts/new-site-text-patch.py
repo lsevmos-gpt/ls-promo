@@ -18,6 +18,7 @@ ORIGIN = 'https://liniyasporta.ru'
 ALLOWED = re.compile(r'new-site/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:html|css|js|json)')
 NEW_TRAINER_IMAGE = re.compile(r'new-site/assets/trainers/[A-Za-z0-9_.-]+-([a-f0-9]{10})\.(?:webp|jpg)')
 NEW_TRAINER_HTML = re.compile(r'new-site/trainers/[a-z0-9-]+/index\.html')
+NEW_FITBOXING_HTML = 'new-site/directions/fitboxing/index.html'
 NEW_CLUB_MEDIA = re.compile(r'new-site/assets/images/6d-(?:01|03|04|08|10|13|17|23|41|81|82|111)-[a-z0-9-]+-20261105\.jpg')
 NEW_GRADED_CLUB_IMAGE = re.compile(r'new-site/assets/images/club-photo-(?:konnoi|kuibysheva)-[a-z0-9-]+-([a-f0-9]{10})\.webp')
 NEW_CAMPAIGN_IMAGE = re.compile(r'new-site/assets/campaigns/black-friday-2026-(?:hero|card|mobile)\.webp')
@@ -54,13 +55,14 @@ def prepare():
         new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_tornado_favicon or new_graded_club_image
         new_media = new_image or new_fitness_video
         new_profile = status == 'A' and NEW_TRAINER_HTML.fullmatch(path)
-        existing_text = status == 'M' and ALLOWED.fullmatch(path)
-        if (not (existing_text or new_media or new_profile) or '..' in Path(path).parts
+        new_fitboxing = status == 'A' and path == NEW_FITBOXING_HTML
+        existing_text = status == 'M' and (ALLOWED.fullmatch(path) or path == 'new-site/sitemap.xml')
+        if (not (existing_text or new_media or new_profile or new_fitboxing) or '..' in Path(path).parts
                 or not source.is_file() or source.is_symlink()
                 or not source.resolve().is_relative_to(ROOT)):
             raise SystemExit('Unsupported text update path or change: ' + row)
         body = source.read_bytes()
-        if new_media or new_profile:
+        if new_media or new_profile or new_fitboxing:
             if new_image:
                 valid_webp = path.endswith('.webp') and body.startswith(b'RIFF') and body[8:12] == b'WEBP'
                 valid_jpeg = path.endswith('.jpg') and body.startswith(b'\xff\xd8') and body.endswith(b'\xff\xd9')
@@ -81,6 +83,11 @@ def prepare():
                 if (len(body) < 32 or body[4:8] != b'ftyp'
                         or new_fitness_video.group(1) != sha256(body).hexdigest()[:10]):
                     raise SystemExit('Invalid or incorrectly fingerprinted fitness video: ' + path)
+            elif new_fitboxing:
+                if (not body.startswith(b'<!doctype html>')
+                        or b'<html lang="ru">' not in body
+                        or (ORIGIN + '/directions/fitboxing/').encode() not in body):
+                    raise SystemExit('Invalid new Fitboxing page: ' + path)
             elif (not body.startswith(b'<!doctype html>')
                   or b'<html lang="ru">' not in body
                   or (ORIGIN + '/trainers/' + source.parent.name + '/').encode() not in body):
@@ -100,7 +107,7 @@ def prepare():
         if len(body) > per_file_limit or size > 16 * 1024 * 1024:
             raise SystemExit('Bounded site update exceeds its size limit; use a full deployment.')
         files.append({'path': path, 'remote': path.removeprefix('new-site/'),
-                      'before_blob': None if (new_media or new_profile) else git('rev-parse', base + ':' + path),
+                      'before_blob': None if (new_media or new_profile or new_fitboxing) else git('rev-parse', base + ':' + path),
                       'sha256': sha256(body).hexdigest()})
     PLAN.write_text(json.dumps({'base': base, 'commit': commit, 'files': files}, indent=2))
     backup_commands, upload_commands = [], []
@@ -113,7 +120,7 @@ def prepare():
             backup_commands.append(f'get "{relative}" -o "_new_site_remote_backup/{relative}";')
         if item['before_blob'] is None and relative.startswith('assets/campaigns/'):
             upload_commands.append('mkdir -p "assets/campaigns";')
-        if item['before_blob'] is None and relative.startswith('trainers/') and relative.endswith('/index.html'):
+        if item['before_blob'] is None and (relative == 'directions/fitboxing/index.html' or (relative.startswith('trainers/') and relative.endswith('/index.html'))):
             upload_commands.append(f'mkdir -p "{Path(relative).parent.as_posix()}";')
         upload_commands.append(f'put "{item["path"]}" -o "{relative}";')
     (ROOT / '_new_site_patch_backup.lftp').write_text('\n'.join(backup_commands) + '\n')
