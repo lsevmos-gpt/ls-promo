@@ -26,6 +26,7 @@ NEW_FITBOXING_IMAGE = re.compile(r'new-site/assets/images/fitboxing-(?:hero|mobi
 NEW_CAMPAIGN_IMAGE = re.compile(r'new-site/assets/campaigns/black-friday-2026-(?:hero|card|mobile)\.webp')
 NEW_FITNESS_POSTER = re.compile(r'new-site/assets/images/fitness-hero-([a-f0-9]{10})\.jpg')
 NEW_FITNESS_VIDEO = re.compile(r'new-site/assets/video/fitness-hero-([a-f0-9]{10})\.mp4')
+NEW_FITBOXING_VIDEO = re.compile(r'new-site/assets/video/fitboxing-(?:desktop|mobile)-([a-f0-9]{10})\.mp4')
 NEW_TORNADO_LOGO = re.compile(r'new-site/directions/mma/tornado/assets/tornado-official-(dark|light)\.png')
 NEW_TORNADO_COACH = re.compile(r'new-site/directions/mma/tornado/assets/coach-pasechnik-([a-f0-9]{10})\.webp')
 NEW_TORNADO_FAVICON = re.compile(r'new-site/directions/mma/tornado/assets/tornado-favicon-(32|180)-([a-f0-9]{10})\.png')
@@ -48,7 +49,7 @@ def prepare():
         new_trainer_image = status == 'A' and NEW_TRAINER_IMAGE.fullmatch(path)
         new_club_media = status == 'A' and NEW_CLUB_MEDIA.fullmatch(path)
         new_fitness_poster = status == 'A' and NEW_FITNESS_POSTER.fullmatch(path)
-        new_fitness_video = status == 'A' and NEW_FITNESS_VIDEO.fullmatch(path)
+        new_video = status == 'A' and (NEW_FITNESS_VIDEO.fullmatch(path) or NEW_FITBOXING_VIDEO.fullmatch(path))
         new_graded_club_image = status == 'A' and NEW_GRADED_CLUB_IMAGE.fullmatch(path)
         new_massage_heroes_image = status == 'A' and NEW_MASSAGE_HEROES_IMAGE.fullmatch(path)
         new_fitboxing_image = status == 'A' and NEW_FITBOXING_IMAGE.fullmatch(path)
@@ -57,7 +58,7 @@ def prepare():
         new_tornado_coach = status == 'A' and NEW_TORNADO_COACH.fullmatch(path)
         new_tornado_favicon = status == 'A' and NEW_TORNADO_FAVICON.fullmatch(path)
         new_image = new_trainer_image or new_club_media or new_fitness_poster or new_campaign_image or new_tornado_logo or new_tornado_coach or new_tornado_favicon or new_graded_club_image or new_massage_heroes_image or new_fitboxing_image
-        new_media = new_image or new_fitness_video
+        new_media = new_image or new_video
         new_profile = status == 'A' and NEW_TRAINER_HTML.fullmatch(path)
         new_fitboxing = status == 'A' and path == NEW_FITBOXING_HTML
         existing_text = status == 'M' and (ALLOWED.fullmatch(path) or path == 'new-site/sitemap.xml')
@@ -85,9 +86,9 @@ def prepare():
                         or (new_graded_club_image and (not valid_webp or new_graded_club_image.group(1) != sha256(body).hexdigest()[:10]))
                         or (new_tornado_coach and (not valid_webp or new_tornado_coach.group(1) != sha256(body).hexdigest()[:10]))):
                     raise SystemExit('Invalid or incorrectly fingerprinted trainer/fitness image: ' + path)
-            elif new_fitness_video:
+            elif new_video:
                 if (len(body) < 32 or body[4:8] != b'ftyp'
-                        or new_fitness_video.group(1) != sha256(body).hexdigest()[:10]):
+                        or new_video.group(1) != sha256(body).hexdigest()[:10]):
                     raise SystemExit('Invalid or incorrectly fingerprinted fitness video: ' + path)
             elif new_fitboxing:
                 if (not body.startswith(b'<!doctype html>')
@@ -108,7 +109,7 @@ def prepare():
                 if error.code != 404:
                     raise
         size += len(body)
-        per_file_limit = (8 * 1024 * 1024 if new_fitness_video else
+        per_file_limit = (8 * 1024 * 1024 if new_video else
                           2 * 1024 * 1024 if new_club_media else 512 * 1024)
         if len(body) > per_file_limit or size > 16 * 1024 * 1024:
             raise SystemExit('Bounded site update exceeds its size limit; use a full deployment.')

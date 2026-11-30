@@ -5,7 +5,7 @@
 <meta name="description" content="Фитбоксинг в Линии спорта: ударная техника, динамика, выносливость и работа над собой. Тренер Фера Кайбуллаева. Симферополь, Героев Сталинграда, 6Д.">
 <meta name="theme-color" content="#15171b"><meta name="robots" content="index,follow">
 <link rel="canonical" href="https://liniyasporta.ru/directions/fitboxing/">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Фитбоксинг — выпусти энергию | Линия спорта"><meta property="og:description" content="Фитбоксинг с Ферой Кайбуллаевой. Симферополь, Героев Сталинграда, 6Д."><meta property="og:url" content="https://liniyasporta.ru/directions/fitboxing/"><meta property="og:image" content="https://liniyasporta.ru/assets/images/fitboxing-hero-c5af511d15.webp">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Фитбоксинг с Ферой Кайбуллаевой | Линия спорта"><meta property="og:description" content="Фитбоксинг с Ферой Кайбуллаевой. Симферополь, Героев Сталинграда, 6Д."><meta property="og:url" content="https://liniyasporta.ru/directions/fitboxing/"><meta property="og:image" content="https://liniyasporta.ru/assets/images/fitboxing-hero-85cd398ec5.webp">
 <link rel="icon" href="/assets/favicons/v1/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="preload" href="/assets/fonts/font-4.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Линия спорта","item":"https://liniyasporta.ru/"},{"@type":"ListItem","position":2,"name":"Фитбоксинг","item":"https://liniyasporta.ru/directions/fitboxing/"}]},{"@type":"Service","name":"Фитбоксинг","url":"https://liniyasporta.ru/directions/fitboxing/","areaServed":{"@type":"City","name":"Симферополь"},"provider":{"@type":"Organization","name":"Линия спорта","url":"https://liniyasporta.ru/"}}]}</script>
@@ -38,22 +38,350 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
 @media(max-width:760px){.hero .back{padding:14px 0}.hero-copy{padding:8px 0 18px}.hero h1{margin-top:14px}.hero .slogan{margin-bottom:14px}.hero .lead{font-size:15px;line-height:1.45}.hero .actions{margin-top:18px;gap:8px}.hero .actions .btn{font-size:13px;padding:12px 12px;gap:8px;min-height:44px}.hero .actions .btn:after{font-size:17px}.hero-meta{font-size:10px;letter-spacing:.07em;padding-bottom:15px}.hero-media{aspect-ratio:4/5;max-height:600px}.hero-media img{object-position:center 73%}.coach-grid,.emotion-grid,.location-grid,.section-head,.faq-grid{grid-template-columns:minmax(0,1fr)}.coach-copy h2{font-size:clamp(35px,10.6vw,66px);letter-spacing:-.04em}.coach-copy .rank{font-size:14px}.emotion h2{font-size:clamp(40px,11.8vw,92px)}}
 @media(max-width:350px){.hero .actions .btn{width:auto}.hero h1{font-size:clamp(38px,12.6vw,44px)}}
 
+/* The player and text have independent columns so both versions keep their intended frame. */
+.fitboxing-hero {
+  background: #15171b;
+  padding-bottom: clamp(36px, 6vw, 88px);
+}
+.fitboxing-hero .back {
+  padding: clamp(15px, 2.5vw, 30px) 0;
+}
+.fitboxing-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.fitboxing-hero-copy {
+  padding: 16px 0 24px;
+}
+.fitboxing-hero-copy h1 {
+  font-size: clamp(48px, 6.1vw, 96px);
+  letter-spacing: -.06em;
+  line-height: .96;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+.fitboxing-hero-copy .lead {
+  max-width: 35ch;
+  color: #e4e0df;
+  font-size: clamp(17px, 1.55vw, 22px);
+}
+.fitboxing-hero-location {
+  margin-top: 21px;
+  color: #c8c1bf;
+  font-size: 13px;
+}
+.fitboxing-hero-copy .actions {
+  margin-top: 25px;
+}
+.fitboxing-player {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+}
+.fitboxing-player-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #ffffff27;
+  background: #18181b;
+}
+.fitboxing-player-frame picture,
+.fitboxing-player-frame img,
+.fitboxing-player-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fitboxing-player-frame img,
+.fitboxing-player-frame video {
+  object-fit: contain;
+}
+.fitboxing-player-frame video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.fitboxing-player-frame video[data-visible] {
+  opacity: 1;
+}
+.fitboxing-player-controls {
+  min-height: 48px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 5px;
+}
+.fitboxing-player-controls button,
+.fitboxing-player-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #f1eeec;
+  padding: 8px 11px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fitboxing-player-controls button:hover,
+.fitboxing-player-link:hover {
+  border-color: #ffffff55;
+}
+.fitboxing-player-controls [data-player-status] {
+  margin-right: auto;
+  color: #e7d0cd;
+  font-size: 13px;
+}
+.fitboxing-player-controls[hidden],
+.fitboxing-player-controls button[hidden],
+.fitboxing-player-link[hidden],
+.mobile-cta[hidden] {
+  display: none;
+}
+.coach-copy .coach-achievements {
+  margin: 0 0 22px;
+  padding: 0 0 0 1.14em;
+  color: #e9e5e3;
+  font-size: clamp(15px, 1.28vw, 18px);
+}
+.coach-copy .coach-achievements li + li {
+  margin-top: 5px;
+}
+.coach-copy .coach-method {
+  margin-top: 12px;
+}
+.training-photos img[data-fitboxing-frame] {
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .fitboxing-hero {
+    padding-bottom: 25px;
+  }
+  .fitboxing-hero .back {
+    padding: 11px 0;
+  }
+  .fitboxing-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fitboxing-hero-copy {
+    padding: 5px 0 0;
+  }
+  .fitboxing-hero-copy h1 {
+    font-size: clamp(43px, 11vw, 76px);
+    margin-bottom: 10px;
+  }
+  .fitboxing-hero-copy .lead {
+    max-width: 37ch;
+    font-size: 16px;
+  }
+  .fitboxing-hero-location {
+    margin-top: 9px;
+  }
+  .fitboxing-hero-copy .actions {
+    margin-top: 12px;
+  }
+  .fitboxing-hero-copy .actions .btn {
+    min-height: 45px;
+    padding: 10px 14px;
+  }
+  .fitboxing-player {
+    width: min(100%, 400px);
+    margin-inline: auto;
+    margin-top: 4px;
+  }
+  .fitboxing-player-frame {
+    aspect-ratio: 9 / 16;
+  }
+  .fitboxing-player-controls {
+    order: -1;
+    justify-content: space-between;
+    padding-top: 0;
+  }
+  .fitboxing-player-controls button {
+    padding-inline: 8px;
+  }
+  .coach-copy .coach-method {
+    font-size: 16px;
+  }
+}
 </style></head>
 <body><a class="skip" href="#main">К содержанию</a>
 <noscript><img src="https://mc.yandex.ru/watch/99482953" style="position:absolute;left:-9999px;width:1px;height:1px" alt=""></noscript>
 <header class="header"><div class="wrap"><a class="brand" href="/" aria-label="Линия спорта — главная"><img src="/assets/images/fitboxing-logo-white-2d9c7b9250.webp" width="1024" height="238" alt="Линия спорта"></a><nav class="nav" aria-label="Навигация по фитбоксингу"><a href="#about">О направлении</a><a href="#coach">Тренер</a><a href="#training">Тренировка</a><a href="#faq">Вопросы</a></nav><a class="btn" href="#contact">Начать тренировку</a></div></header>
 <main id="main">
-<section class="hero" aria-labelledby="hero-title">
-<figure class="hero-media" id="fitboxing-hero-media"><picture><source media="(max-width: 760px)" srcset="/assets/images/fitboxing-mobile-340c4e5a19.webp" width="1000" height="1776"><img src="/assets/images/fitboxing-hero-c5af511d15.webp" width="1600" height="899" alt="Фера Кайбуллаева отрабатывает удар по груше в клубе «Линия спорта»" decoding="async" fetchpriority="high"></picture></figure>
-<div class="wrap hero-inner"><a class="back" href="/#directions">← Все направления</a><div class="hero-copy"><p class="kicker signal">Новое направление / Линия спорта</p><h1 id="hero-title">Фитбоксинг</h1><p class="display slogan">Выпусти<br>энергию.</p><p class="lead">Ударная техника, интенсивное движение и новый способ почувствовать свою силу. Тренируйся с Ферой Кайбуллаевой.</p><div class="actions"><a class="btn" href="#contact">Хочу попробовать</a><a class="btn outline" href="#about">О направлении</a></div></div><p class="hero-meta">Симферополь · Героев Сталинграда, 6Д</p></div><p class="hero-photo-label">Фера Кайбуллаева / тренер</p>
+<section class="fitboxing-hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <a class="back" href="/#directions">← Все направления</a>
+    <div class="fitboxing-hero-grid">
+      <div class="fitboxing-hero-copy">
+        <h1 id="hero-title">Фитбоксинг</h1>
+        <p class="lead">Ударная техника, работа с грушей и динамичная тренировка с Ферой Кайбуллаевой.</p>
+        <p class="fitboxing-hero-location">Симферополь · Героев Сталинграда, 6Д</p>
+        <div class="actions"><a class="btn" href="#contact">Узнать о тренировке</a></div>
+      </div>
+      <figure class="fitboxing-player" id="fitboxing-hero-media">
+        <div class="fitboxing-player-frame">
+          <picture>
+            <source media="(max-width: 760px)" srcset="/assets/images/fitboxing-mobile-2eb57b77cc.webp" width="900" height="1600">
+            <img src="/assets/images/fitboxing-hero-85cd398ec5.webp" width="1600" height="900" alt="Фера Кайбуллаева в перчатках перед тренировкой по фитбоксингу" decoding="async" fetchpriority="high">
+          </picture>
+          <video id="fitboxing-video" width="1920" height="1080" muted playsinline loop preload="none"
+            data-desktop="/assets/video/fitboxing-desktop-d655dbf860.mp4" data-mobile="/assets/video/fitboxing-mobile-e41f2158c6.mp4"
+            aria-label="Ролик о фитбоксинге с Ферой Кайбуллаевой"></video>
+        </div>
+        <figcaption class="fitboxing-player-controls" hidden>
+          <span data-player-status role="status" hidden>Ролик не загрузился</span>
+          <button type="button" data-playback aria-controls="fitboxing-video">Воспроизвести</button>
+          <button type="button" data-sound aria-controls="fitboxing-video">Включить звук</button>
+          <a class="fitboxing-player-link" data-video-link href="/assets/video/fitboxing-desktop-d655dbf860.mp4" hidden>Открыть видео</a>
+        </figcaption>
+        <noscript><a class="fitboxing-player-link" href="/assets/video/fitboxing-desktop-d655dbf860.mp4">Смотреть ролик</a></noscript>
+      </figure>
+    </div>
+  </div>
 </section>
-<div class="strip"><div class="wrap"><span>Техника</span><span>Ритм</span><span>Сила</span><span>Энергия</span></div></div>
 <section class="section paper" id="about"><div class="wrap"><div class="section-head"><div><p class="kicker signal">01 / О направлении</p><h2>НЕ ПРОСТО<br>КАРДИО.</h2></div><p>Фитбоксинг объединяет элементы ударной техники и фитнеса. Развивай координацию, выносливость и силу — без цели выходить на ринг.</p></div><div class="benefits"><article class="benefit"><span class="num">01 / ДВИЖЕНИЕ</span><h3>Включи всё тело.</h3><p>Работают ноги, корпус и руки. Динамика и смена упражнений помогают поддерживать активный темп.</p></article><article class="benefit"><span class="num">02 / ТЕХНИКА</span><h3>Почувствуй контроль.</h3><p>Осваивай стойку, движения, удары и связки постепенно, под руководством тренера.</p></article><article class="benefit"><span class="num">03 / ЭНЕРГИЯ</span><h3>Переключись.</h3><p>Сосредоточься на движении и ритме, оставив повседневные дела за пределами зала.</p></article></div></div></section>
-<section class="section coach" id="coach"><div class="wrap coach-grid"><figure class="coach-image"><img src="/assets/images/fitboxing-coach-a1959db53b.webp" width="900" height="1125" alt="Портрет Феры Кайбуллаевой в красной спортивной форме и перчатках" decoding="async" loading="lazy"></figure><div class="coach-copy"><p class="kicker signal">02 / Твой тренер</p><h2>ФЕРА<br>КАЙБУЛЛАЕВА.</h2><span class="rank">Мастер спорта по олимпийскому тхэквондо</span><p>Фера работает с ударной техникой и физической подготовкой. На фитбоксинге она поможет познакомиться с базовыми движениями, подобрать подходящий темп и освоить упражнения.</p><a class="btn outline" href="/trainers/kaibullaeva-fera/">Подробнее о тренере</a></div></div></section>
-<section class="section rounds paper" id="training"><div class="wrap"><div class="section-head"><div><p class="kicker signal">03 / В движении</p><h2>ТВОЙ РИТМ.<br>ТВОЯ СИЛА.</h2></div><p>Разные движения, разные задачи. Ударная техника, координация, работа корпуса и общая физическая подготовка.</p></div><div class="training-photos"><figure><img src="/assets/images/fitboxing-impact-f49d3edcbc.webp" width="1280" height="720" alt="Крупный план настоящего удара перчаткой по груше" decoding="async" loading="lazy"><figcaption>Ударная техника <span>01 / КОНТАКТ</span></figcaption></figure><figure><img src="/assets/images/fitboxing-kick-ef96ee0c88.webp" width="1440" height="810" alt="Фера демонстрирует высокий удар ногой по груше" decoding="async" loading="lazy"><figcaption>Сила и координация <span>02 / ДВИЖЕНИЕ</span></figcaption></figure></div><div class="round-grid"><article class="round"><span class="num">01 / СТАРТ</span><h3>Разминка</h3><p>Подготовка суставов и мышц к активной работе.</p></article><article class="round"><span class="num">02 / ТЕХНИКА</span><h3>Движения</h3><p>Стойка, перемещения и базовые ударные комбинации.</p></article><article class="round"><span class="num">03 / РИТМ</span><h3>Нагрузка</h3><p>Связки движений и динамические упражнения.</p></article><article class="round"><span class="num">04 / ФИНИШ</span><h3>Заминка</h3><p>Плавное снижение интенсивности и восстановление дыхания.</p></article></div></div></section>
-<section class="section emotion" id="energy"><div class="wrap emotion-grid"><div><p class="kicker">04 / Энергия</p><h2>ПОЧУВСТВУЙ<br>СВОЮ СИЛУ.</h2><p class="lead">Каждая тренировка — возможность стать увереннее в своих движениях. Начни в своём темпе.</p><a class="btn white" href="#contact">Хочу попробовать</a></div><figure><img src="/assets/images/fitboxing-emotion-55c72fcb3a.webp" width="900" height="1125" alt="Крупный план Феры в защитной стойке" decoding="async" loading="lazy"></figure></div></section>
-<section class="section paper" id="contact"><div class="wrap location-grid"><div><p class="kicker signal">05 / Где тренируемся</p><h2>ГЕРОЕВ<br>СТАЛИНГРАДА,<br>6Д.</h2><p class="lead">Симферополь · спортивный клуб «Линия спорта»</p><p>Уточни у администратора актуальное расписание, стоимость и условия первой тренировки по фитбоксингу.</p><a class="location-phone" href="tel:+79780225050" data-ls-goal="tap_phone" data-ls-section="fitboxing" data-ls-club="heroes">+7 978 022 50 50</a><div class="actions"><a class="btn" href="tel:+79780225050" data-ls-goal="tap_phone" data-ls-section="fitboxing" data-ls-club="heroes">Связаться с клубом</a><a class="btn dark" href="/clubs/heroes/">О клубе</a></div></div><figure><img src="/assets/images/fitboxing-zone-34f6f62204.webp" width="1440" height="809" alt="Тренировочная зона единоборств на Героев Сталинграда, 6Д" decoding="async" loading="lazy"><figcaption>Реальное пространство клуба · Героев Сталинграда, 6Д</figcaption></figure></div></section>
+<section class="section coach" id="coach" aria-labelledby="fitboxing-coach-name">
+  <div class="wrap coach-grid">
+    <figure class="coach-image"><img src="/assets/images/fitboxing-coach-8ffcf8641e.webp" width="880" height="1100"
+      alt="Фера Кайбуллаева в красном добоке в тренировочном зале" decoding="async" loading="lazy"></figure>
+    <div class="coach-copy">
+      <p class="kicker signal">Тренер по фитбоксингу</p>
+      <h2 id="fitboxing-coach-name">Фера<br>Кайбуллаева</h2>
+      <p class="rank">Мастер спорта по олимпийскому тхэквондо</p>
+      <ul class="coach-achievements" aria-label="Спортивные достижения">
+        <li>Чёрный пояс, 1 дан</li>
+        <li>Чемпионка Южного федерального округа по тхэквондо, 2020</li>
+      </ul>
+      <p class="coach-method">На фитбоксинге Фера объясняет, как держать стойку, перемещаться и работать с грушей. На занятиях отдельные удары руками и ногами постепенно складываются в связки.</p>
+      <p class="coach-method">Темп и нагрузку Фера подбирает по уровню подготовки. Начать можно с базовых движений.</p>
+    </div>
+  </div>
+</section>
+<section class="section rounds paper" id="training"><div class="wrap"><div class="section-head"><div><p class="kicker signal">03 / В движении</p><h2>ТВОЙ РИТМ.<br>ТВОЯ СИЛА.</h2></div><p>Разные движения, разные задачи. Ударная техника, координация, работа корпуса и общая физическая подготовка.</p></div><div class="training-photos"><figure><img src="/assets/images/fitboxing-impact-69e504f1ba.webp" width="1360" height="765" alt="Перчатка Феры Кайбуллаевой в момент контакта с грушей" decoding="async" loading="lazy" data-fitboxing-frame><figcaption>Ударная техника <span>01 / КОНТАКТ</span></figcaption></figure><figure><img src="/assets/images/fitboxing-kick-eeaef6e487.webp" width="1440" height="810" alt="Фера Кайбуллаева выполняет высокий удар ногой по груше" decoding="async" loading="lazy" data-fitboxing-frame><figcaption>Сила и координация <span>02 / ДВИЖЕНИЕ</span></figcaption></figure></div><div class="round-grid"><article class="round"><span class="num">01 / СТАРТ</span><h3>Разминка</h3><p>Подготовка суставов и мышц к активной работе.</p></article><article class="round"><span class="num">02 / ТЕХНИКА</span><h3>Движения</h3><p>Стойка, перемещения и базовые ударные комбинации.</p></article><article class="round"><span class="num">03 / РИТМ</span><h3>Нагрузка</h3><p>Связки движений и динамические упражнения.</p></article><article class="round"><span class="num">04 / ФИНИШ</span><h3>Заминка</h3><p>Плавное снижение интенсивности и восстановление дыхания.</p></article></div></div></section>
+<section class="section emotion" id="energy"><div class="wrap emotion-grid"><div><p class="kicker">04 / Энергия</p><h2>ПОЧУВСТВУЙ<br>СВОЮ СИЛУ.</h2><p class="lead">Каждая тренировка — возможность стать увереннее в своих движениях. Начни в своём темпе.</p><a class="btn white" href="#contact">Хочу попробовать</a></div><figure><img src="/assets/images/fitboxing-emotion-d565c780ce.webp" width="880" height="1100" alt="Фера Кайбуллаева у груши в тренировочной стойке" decoding="async" loading="lazy"></figure></div></section>
+<section class="section paper" id="contact"><div class="wrap location-grid"><div><p class="kicker signal">05 / Где тренируемся</p><h2>ГЕРОЕВ<br>СТАЛИНГРАДА,<br>6Д.</h2><p class="lead">Симферополь · спортивный клуб «Линия спорта»</p><p>Уточни у администратора актуальное расписание, стоимость и условия первой тренировки по фитбоксингу.</p><a class="location-phone" href="tel:+79780225050" data-ls-goal="tap_phone" data-ls-section="fitboxing" data-ls-club="heroes">+7 978 022 50 50</a><div class="actions"><a class="btn" href="tel:+79780225050" data-ls-goal="tap_phone" data-ls-section="fitboxing" data-ls-club="heroes">Связаться с клубом</a><a class="btn dark" href="/clubs/heroes/">О клубе</a></div></div><figure><img src="/assets/images/fitboxing-zone-d56b4c0fe3.webp" width="1200" height="900" alt="Тренировочная зона единоборств на Героев Сталинграда, 6Д" decoding="async" loading="lazy"><figcaption>Реальное пространство клуба · Героев Сталинграда, 6Д</figcaption></figure></div></section>
 <section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="kicker signal">06 / Перед стартом</p><h2>ЕСТЬ<br>ВОПРОСЫ?</h2></div><div><details><summary>Нужен ли опыт единоборств?</summary><p>Предыдущий опыт не обязателен для знакомства с направлением. Сообщи тренеру о своей подготовке, чтобы подобрать подходящие упражнения.</p></details><details><summary>Это спортивный бокс?</summary><p>Фитбоксинг ориентирован на физическую подготовку и элементы ударной техники, а не на соревнования. Конкретный формат занятий уточняй у тренера.</p></details><details><summary>Что взять с собой?</summary><p>Удобную спортивную одежду, обувь, воду и полотенце. О необходимости перчаток, бинтов и другого инвентаря лучше спросить у администратора заранее.</p></details><details><summary>Сколько стоит и когда проходят занятия?</summary><p>Актуальную стоимость, расписание, возрастные ограничения и доступные форматы уточняй по телефону клуба +7 978 022 50 50.</p></details><details><summary>Можно ли заниматься при ограничениях по здоровью?</summary><p>Если есть ограничения, заранее сообщи о них тренеру и при необходимости проконсультируйся с врачом.</p></details></div></div></section>
 <section class="final"><div class="wrap"><div><h2>НАЧНИ С СЕБЯ.</h2><p class="lead">Первый шаг к новому ритму — узнать о тренировке.</p></div><a class="btn white" href="tel:+79780225050" data-ls-goal="tap_phone" data-ls-section="fitboxing" data-ls-club="heroes">Связаться с клубом</a></div></section>
 </main><footer class="footer"><div class="wrap"><a class="brand" href="/"><img src="/assets/images/fitboxing-logo-white-2d9c7b9250.webp" width="1024" height="238" alt="Линия спорта" loading="lazy"></a><div class="footer-links"><a href="/#directions">Все направления</a><a href="/clubs/heroes/">Клуб 6Д</a><a href="https://docs.liniyasporta.ru/">Документы</a><a href="tel:+79780225050">+7 978 022 50 50</a></div><span>© Линия спорта, Симферополь</span></div></footer><div class="mobile-cta"><a class="btn" href="#contact">Хочу на фитбоксинг</a></div>
+<script>
+(() => {
+  const player = document.getElementById('fitboxing-hero-media');
+  if (!player) return;
+
+  const video = player.querySelector('video');
+  const controls = player.querySelector('.fitboxing-player-controls');
+  const playButton = player.querySelector('[data-playback]');
+  const soundButton = player.querySelector('[data-sound]');
+  const status = player.querySelector('[data-player-status]');
+  const direct = player.querySelector('[data-video-link]');
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = !('IntersectionObserver' in window);
+  let requested = false;
+  let manuallyPaused = false;
+  let shownSource = '';
+
+  function selectedSource() {
+    return mobile.matches ? video.dataset.mobile : video.dataset.desktop;
+  }
+
+  function showState() {
+    playButton.textContent = video.paused ? 'Воспроизвести' : 'Пауза';
+    soundButton.textContent = video.muted ? 'Включить звук' : 'Выключить звук';
+  }
+
+  function start() {
+    const source = selectedSource();
+    if (source !== shownSource) {
+      shownSource = source;
+      delete video.dataset.visible;
+      video.src = source;
+      direct.href = source;
+    }
+    video.play().catch(showState);
+  }
+
+  function updatePlayback() {
+    const canAutoplay = !reducedMotion.matches && !navigator.connection?.saveData;
+    if (visible && !document.hidden && !manuallyPaused && (requested || canAutoplay)) {
+      start();
+    } else {
+      video.pause();
+    }
+  }
+
+  video.addEventListener('playing', () => {
+    video.dataset.visible = '';
+    status.hidden = true;
+    direct.hidden = true;
+    showState();
+  });
+  video.addEventListener('pause', showState);
+  video.addEventListener('volumechange', showState);
+  video.addEventListener('error', () => {
+    delete video.dataset.visible;
+    status.hidden = false;
+    direct.hidden = false;
+    shownSource = '';
+    showState();
+  });
+
+  playButton.addEventListener('click', () => {
+    if (!video.paused) {
+      manuallyPaused = true;
+      video.pause();
+      return;
+    }
+    manuallyPaused = false;
+    requested = true;
+    start();
+  });
+  soundButton.addEventListener('click', () => {
+    video.muted = !video.muted;
+    showState();
+    if (!video.muted && video.paused) {
+      manuallyPaused = false;
+      requested = true;
+      start();
+    }
+  });
+
+  mobile.addEventListener('change', updatePlayback);
+  reducedMotion.addEventListener('change', updatePlayback);
+  document.addEventListener('visibilitychange', updatePlayback);
+  controls.hidden = false;
+  showState();
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }, { threshold: 0.12 }).observe(video.parentElement);
+
+    const sticky = document.querySelector('.mobile-cta');
+    sticky.hidden = true;
+    const visibleSections = new Set();
+    const stickyObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleSections.add(entry.target);
+        else visibleSections.delete(entry.target);
+      }
+      sticky.hidden = visibleSections.size > 0;
+    });
+    stickyObserver.observe(document.querySelector('.fitboxing-hero'));
+    stickyObserver.observe(document.getElementById('contact'));
+  } else {
+    updatePlayback();
+  }
+})();
+</script>
 </body></html>
