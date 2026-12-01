@@ -193,12 +193,12 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
     padding: 10px 14px;
   }
   .fitboxing-player {
-    width: min(100%, 400px);
+    width: 100%;
     margin-inline: auto;
     margin-top: 4px;
   }
   .fitboxing-player-frame {
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 16 / 9;
   }
   .fitboxing-player-controls {
     order: -1;
@@ -232,11 +232,10 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
       <figure class="fitboxing-player" id="fitboxing-hero-media">
         <div class="fitboxing-player-frame">
           <picture>
-            <source media="(max-width: 760px)" srcset="/assets/images/fitboxing-mobile-2eb57b77cc.webp" width="900" height="1600">
             <img src="/assets/images/fitboxing-hero-85cd398ec5.webp" width="1600" height="900" alt="Фера Кайбуллаева в перчатках перед тренировкой по фитбоксингу" decoding="async" fetchpriority="high">
           </picture>
           <video id="fitboxing-video" width="1920" height="1080" muted playsinline loop preload="none"
-            data-desktop="/assets/video/fitboxing-desktop-d655dbf860.mp4" data-mobile="/assets/video/fitboxing-mobile-e41f2158c6.mp4"
+            data-desktop="/assets/video/fitboxing-desktop-d655dbf860.mp4"
             aria-label="Ролик о фитбоксинге с Ферой Кайбуллаевой"></video>
         </div>
         <figcaption class="fitboxing-player-controls" hidden>
@@ -285,7 +284,6 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
   const soundButton = player.querySelector('[data-sound]');
   const status = player.querySelector('[data-player-status]');
   const direct = player.querySelector('[data-video-link]');
-  const mobile = window.matchMedia('(max-width: 760px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let visible = !('IntersectionObserver' in window);
   let requested = false;
@@ -293,7 +291,7 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
   let shownSource = '';
 
   function selectedSource() {
-    return mobile.matches ? video.dataset.mobile : video.dataset.desktop;
+    return video.dataset.desktop;
   }
 
   function showState() {
@@ -357,7 +355,6 @@ body{color:var(--paper)}.signal,.lime{color:var(--red-hot)}.paper .signal,.paper
     }
   });
 
-  mobile.addEventListener('change', updatePlayback);
   reducedMotion.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
   controls.hidden = false;
