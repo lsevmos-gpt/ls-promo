@@ -278,6 +278,23 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #e8
 #contact .location-grid figcaption{flex:0 0 auto}
 @media(max-width:760px){#contact .location-grid figure{min-height:0}#contact .location-photo{flex:0 0 auto;aspect-ratio:5/4}#contact .location-photo img{object-position:56% 50%}}
 
+
+/* Energy campaign: one full-width artwork with its original embedded lettering. */
+.energy-banner.section{padding:0;background:#230b10;overflow:hidden}
+.energy-banner::before{display:none}
+.energy-banner-link{display:block;width:100%;margin:0 auto;overflow:hidden;cursor:pointer;line-height:0}
+.energy-banner-link img{display:block;width:100%;height:auto;aspect-ratio:1671/941;max-width:none;object-fit:contain;transition:filter .25s ease}
+.energy-banner-link:focus-visible{outline:3px solid #f4ede7;outline-offset:-6px}
+.energy-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+@media(hover:hover){.energy-banner-link:hover img{filter:brightness(1.055)}}
+#energy-cinema{width:min(440px,calc(100% - 24px),max(240px,calc(56.25dvh - 65px)));max-height:calc(100% - 24px)}
+#energy-cinema .fitboxing-cinema-top{padding:10px 14px;gap:8px}
+#energy-cinema .fitboxing-cinema-title{font-size:clamp(16px,2.2vw,24px)}
+#energy-cinema video{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 136px);aspect-ratio:9/16;object-fit:contain;margin:0 auto;background:#000}
+#energy-cinema .fitboxing-cinema-bottom{padding:9px 14px;font-size:12px}
+@media(max-width:760px){.energy-banner.section{padding:0}#energy-cinema .fitboxing-cinema-top{padding:8px 10px}#energy-cinema .fitboxing-cinema-bottom{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.energy-banner-link img{transition:none!important}}
+
 </style></head>
 <body><a class="skip" href="#main">К содержанию</a>
 <noscript><img src="https://mc.yandex.ru/watch/99482953" style="position:absolute;left:-9999px;width:1px;height:1px" alt=""></noscript>
@@ -315,7 +332,12 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #e8
   </div>
 </section>
 <section class="section rounds paper" id="training"><div class="wrap"><div class="section-head"><div><p class="kicker signal">05 / В движении</p><h2>60 МИНУТ<br>ДЛЯ СЕБЯ.</h2><p class="editorial" style="margin-top:18px">Твой ритм. Твоя сила.</p></div><p>От первых движений до активной работы с грушей и в парах. В течение занятия ты постепенно включаешь всё тело и осваиваешь новые связки.</p></div><div class="training-photos"><figure><img src="/assets/images/fitboxing-impact-a443e8a6c4.webp" width="1600" height="900" alt="Перчатка Феры Кайбуллаевой в момент работы с грушей" decoding="async" loading="lazy" data-fitboxing-frame><figcaption>Работа с грушей <span>01 / ЭНЕРГИЯ</span></figcaption></figure><figure><img src="/assets/images/fitboxing-kick-e7dc382ef6.webp" width="2048" height="1143" alt="Фера Кайбуллаева демонстрирует удар ногой" decoding="async" loading="lazy" data-fitboxing-frame><figcaption>Демонстрация техники тренером <span>02 / ДВИЖЕНИЕ</span></figcaption></figure></div><div class="round-grid"><article class="round"><span class="num">01 / СТАРТ</span><h3>Разминка</h3><p>Подготовь тело к движению и активной нагрузке.</p></article><article class="round"><span class="num">02 / ТЕХНИКА</span><h3>Новые движения</h3><p>Освой стойку, базовые удары и комбинации.</p></article><article class="round"><span class="num">03 / РИТМ</span><h3>Выпусти энергию</h3><p>Работа с грушей, упражнения и связки в парах без спаррингов.</p></article><article class="round"><span class="num">04 / ФИНИШ</span><h3>Восстановление</h3><p>Плавное снижение интенсивности и восстановление дыхания.</p></article></div></div></section>
-<section class="section emotion" id="energy"><div class="wrap emotion-grid"><div><p class="kicker">06 / Энергия</p><h2>СИЛЬНОЕ ТЕЛО.</h2><p class="editorial on-dark">Свободные мысли.</p><p class="lead">Иногда хочется оставить всё лишнее за пределами зала. Включить движение, почувствовать ритм, уделить время себе. Не выбирай между красотой и силой.</p><a class="btn white" href="#booking">Почувствуй свою силу</a></div><figure><img src="/assets/images/fitboxing-coach-54b77a2fa7.webp" width="941" height="1672" alt="Фера Кайбуллаева в красной спортивной форме" loading="lazy" decoding="async" style="object-position:50% 65%"></figure></div></section>
+<section class="section emotion energy-banner" id="energy" aria-labelledby="energy-heading">
+  <h2 id="energy-heading" class="energy-sr-only">06 / Энергия. Сильное тело. Свободные мысли.</h2>
+  <a class="energy-banner-link" id="energy-video-trigger" href="/assets/video/fitboxing-mobile-4f7f1321c9.mp4" aria-haspopup="dialog" aria-label="Смотреть видео: сильное тело, свободные мысли. Выпусти эмоции. Поймай ритм. Почувствуй свою силу.">
+    <img src="/assets/images/fitboxing-emotion-dc97c6aa6d.webp" width="1671" height="941" alt="Выпусти эмоции. Поймай ритм. Почувствуй свою силу." loading="lazy" decoding="async">
+  </a>
+</section>
 <section class="section pricing" id="prices"><div class="wrap"><div class="section-head"><div><p class="kicker signal">07 / Стоимость</p><h2>ВЫБЕРИ<br>СВОЙ РИТМ.</h2><p class="editorial on-dark" style="margin-top:18px">Твой первый шаг — или новый привычный ритм.</p></div><p>Разовое посещение для знакомства с направлением или абонемент для регулярных тренировок. Каждое занятие — 60 минут.</p></div><div class="price-grid">
 <article class="price-card"><div><span class="price-index">01 / START</span><h3>Первый шаг</h3><p>1 тренировка</p><strong class="price-amount">1 000 ₽</strong><p>Разовое посещение</p></div><div><p class="saving">Познакомься с направлением.</p><div class="actions"><a class="btn dark" href="#booking">Записаться</a></div></div></article>
 <article class="price-card"><div><span class="price-index">08 / RHYTHM</span><h3>Войди в ритм</h3><p>8 тренировок</p><strong class="price-amount">4 500 ₽</strong><p>562,50 ₽ за занятие</p></div><div><p class="saving">Экономия 3 500 ₽</p><div class="actions"><a class="btn" href="#booking">Выбрать 8 занятий</a></div></div></article>
@@ -385,6 +407,52 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #e8
     observer.observe(hero);
     observer.observe(booking);
   }
+})();
+</script>
+<dialog class="fitboxing-cinema" id="energy-cinema" aria-labelledby="energy-cinema-title">
+  <div class="fitboxing-cinema-top"><h2 class="fitboxing-cinema-title" id="energy-cinema-title">Фитбоксинг · Поймай ритм</h2><button class="fitboxing-cinema-close" type="button" aria-label="Закрыть видео" autofocus>×</button></div>
+  <video id="energy-cinema-video" width="720" height="1280" controls playsinline preload="none" data-src="/assets/video/fitboxing-mobile-4f7f1321c9.mp4" aria-label="Вертикальный рекламный ролик о фитбоксинге"></video>
+  <div class="fitboxing-cinema-bottom"><span class="fitboxing-cinema-status" role="status" hidden></span><a href="/assets/video/fitboxing-mobile-4f7f1321c9.mp4" target="_blank" rel="noopener">Открыть видео отдельно</a></div>
+</dialog>
+<script>
+(() => {
+  const trigger = document.getElementById('energy-video-trigger');
+  const dialog = document.getElementById('energy-cinema');
+  const video = document.getElementById('energy-cinema-video');
+  if (!trigger || !dialog || !video) return;
+  const closeButton = dialog.querySelector('.fitboxing-cinema-close');
+  const status = dialog.querySelector('.fitboxing-cinema-status');
+  let originalOverflow = '', outsideDown = false;
+  function showMessage(message) { status.textContent = message; status.hidden = !message; }
+  trigger.addEventListener('click', event => {
+    if (typeof dialog.showModal !== 'function' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    originalOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    showMessage('');
+    if (!video.getAttribute('src')) video.src = video.dataset.src;
+    video.muted = false;
+    video.play().catch(() => { if (dialog.open && video.paused) showMessage('Нажмите кнопку воспроизведения в плеере.'); });
+  });
+  closeButton.addEventListener('click', () => dialog.close());
+  function isOutside(event) {
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+  dialog.addEventListener('pointerdown', event => { outsideDown = event.target === dialog && isOutside(event); });
+  dialog.addEventListener('click', event => { if (outsideDown && event.target === dialog && isOutside(event)) dialog.close(); outsideDown = false; });
+  dialog.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    showMessage('');
+    document.body.style.overflow = originalOverflow;
+    trigger.focus({preventScroll:true});
+  });
+  video.addEventListener('playing', () => showMessage(''));
+  video.addEventListener('error', () => { if (dialog.open) showMessage('Видео не загрузилось. Откройте ролик отдельно.'); });
 })();
 </script>
 </body></html>
