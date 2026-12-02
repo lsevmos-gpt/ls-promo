@@ -8,7 +8,7 @@
     'fitness_class_select','pass_select','store_click','massage_contact']);
   const values = {
     club: ['heroes','konnoi','kuibysheva'],
-    section: ['home','club','cards','fitness','trainer','massage','promo','app','bar','schedule'],
+    section: ['home','club','cards','fitness','trainer','massage','promo','app','bar','schedule','fitboxing'],
     store: ['app_store','google_play','rustore'],
     product: ['graphite','green','impulse22','fitness8','fitness12','fitness16','single','trainer'],
     channel: ['phone','messenger'],
