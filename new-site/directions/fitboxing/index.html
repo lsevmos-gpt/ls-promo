@@ -240,28 +240,51 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #e8
 @media(max-width:760px){.fitboxing-hero-grid,.beginner-grid,.emotion-grid,.booking-grid,.equipment-grid{grid-template-columns:minmax(0,1fr)}.fitboxing-hero-copy h1{font-size:clamp(48px,12.5vw,86px);margin-bottom:14px}.fitboxing-hero-copy .kicker{margin-bottom:12px}.fitboxing-hero-copy .actions{margin-top:18px}.hero-editorial{font-size:clamp(23px,5.7vw,34px);margin-bottom:14px}.hero-facts{margin-top:16px;gap:7px 10px}.hero-facts span+span:before{margin-right:10px}.fitboxing-player:before{display:none}.campaign-strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding:20px 0}.campaign-strip strong{font-size:25px}.campaign-strip .wrap>div{padding-left:12px}.benefits{grid-template-columns:minmax(0,1fr)}.benefit,.benefit+.benefit,.benefit:not(:nth-child(3n+1)){padding:20px 0;border-left:0;border-bottom:1px solid #18141935;border-top:0}.benefit .num{margin-bottom:12px}.beginner figure{aspect-ratio:4/5;max-height:430px}.coach-image{margin-bottom:13px}.coach-copy h2{font-size:clamp(37px,10.4vw,66px)}.price-grid{grid-template-columns:minmax(0,1fr)}.price-card{gap:16px;padding:24px}.price-amount{font-size:52px}.emotion figure{max-height:460px}.section h2{overflow-wrap:normal}.final .wrap{display:block}.final .btn{margin-top:20px}.header .brand{width:clamp(109px,30vw,150px)}.header .btn{gap:8px}.mobile-cta .btn{font-size:14px}}
 @media(max-width:350px){.fitboxing-hero-copy h1{font-size:43px}.header .btn{font-size:11px;padding:8px}.hero-facts{font-size:10px}.section h2{font-size:clamp(34px,10vw,44px)}}
 
+
+/* Static campaign portrait / click-to-play cinema, 2026-12-02 */
+.fitboxing-hero-grid{align-items:center}
+.fitboxing-cover{min-width:0;margin:0;position:relative;isolation:isolate;width:100%}
+.fitboxing-cover-link{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.04;background:#38151e;border:1px solid #a87b8245;color:#fff;text-decoration:none}
+.fitboxing-cover-link img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 65%;transition:transform .45s ease}
+.fitboxing-cover-link::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#140a10e8 0%,#140a10a6 15%,#140a1000 44%);pointer-events:none}
+.fitboxing-cover-caption{position:absolute;z-index:1;bottom:0;left:0;right:0;display:flex;align-items:center;gap:15px;padding:clamp(18px,2.4vw,36px);color:white}
+.fitboxing-cover-play{display:grid;place-items:center;flex:0 0 auto;width:clamp(54px,5vw,76px);aspect-ratio:1;border:1px solid #ffffff8a;border-radius:50%;background:#a91f37;box-shadow:0 6px 24px #0005;transition:background .2s,transform .2s}
+.fitboxing-cover-play svg{width:42%;height:42%;margin-left:4px}
+.fitboxing-cover-text{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.fitboxing-cover-text strong{font:700 clamp(20px,2.2vw,34px)/1.05 "Roboto Condensed",Arial,sans-serif;letter-spacing:-.02em}
+.fitboxing-cover-text small{font-size:clamp(11px,1vw,14px);line-height:1.4;color:#f3dfe2}
+.fitboxing-cover-arrow{font-size:26px;line-height:1;margin-left:auto}
+@media(hover:hover){.fitboxing-cover-link:hover img{transform:scale(1.025)}.fitboxing-cover-link:hover .fitboxing-cover-play{background:#d32e49;transform:scale(1.055)}}
+.fitboxing-cover-link:focus-visible{outline-offset:5px}
+.fitboxing-cinema{position:fixed;inset:0;margin:auto;padding:0;width:min(1240px,calc(100% - 48px));max-width:none;max-height:calc(100% - 48px);background:#181419;color:#f4ede7;border:1px solid #c59ba450;overflow:auto;box-shadow:0 25px 100px #0009}
+.fitboxing-cinema:not([open]){display:none}
+.fitboxing-cinema::backdrop{background:#0b080bdc;backdrop-filter:blur(7px)}
+.fitboxing-cinema-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 21px}
+.fitboxing-cinema-title{font:700 clamp(17px,2.15vw,30px)/1.1 "Roboto Condensed",Arial,sans-serif;letter-spacing:-.02em}
+.fitboxing-cinema-close{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;background:transparent;border:1px solid #ffffff50;color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.fitboxing-cinema-close:hover{background:#a91f37;border-color:#a91f37}
+.fitboxing-cinema video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px);object-fit:contain;background:#000}
+.fitboxing-cinema-bottom{padding:10px 21px;font-size:12px;color:#e2cbd1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fitboxing-cinema-bottom a{text-decoration:underline;text-underline-offset:3px}
+.fitboxing-cinema-status[hidden]{display:none}
+@media(max-width:760px){.fitboxing-cover{margin-top:12px}.fitboxing-cover-link{aspect-ratio:4/4.5}.fitboxing-cover-caption{padding:18px;gap:12px}.fitboxing-cover-play{width:54px}.fitboxing-cover-arrow{font-size:21px}.fitboxing-cinema{width:calc(100% - 20px);max-height:calc(100% - 20px)}.fitboxing-cinema-top{padding:10px 12px}.fitboxing-cinema-bottom{padding:9px 12px}.fitboxing-cinema video{max-height:calc(100dvh - 140px)}}
+@media(prefers-reduced-motion:reduce){.fitboxing-cover-link img,.fitboxing-cover-play{transition:none!important}}
+
 </style></head>
 <body><a class="skip" href="#main">К содержанию</a>
 <noscript><img src="https://mc.yandex.ru/watch/99482953" style="position:absolute;left:-9999px;width:1px;height:1px" alt=""></noscript>
 <header class="header"><div class="wrap"><a class="brand" href="/" aria-label="Линия спорта — главная"><img src="/assets/images/fitboxing-logo-white-2d9c7b9250.webp" width="1024" height="238" alt="Линия спорта"></a><nav class="nav" aria-label="Навигация по фитбоксингу"><a href="#about">О направлении</a><a href="#coach">Тренер</a><a href="#prices">Стоимость</a><a href="#faq">Вопросы</a></nav><a class="btn" href="#booking">Записаться</a></div></header>
 <main id="main">
-<section class="fitboxing-hero" aria-labelledby="hero-title"><div class="wrap"><a class="back" href="/#directions">← Все направления</a><div class="fitboxing-hero-grid"><div class="fitboxing-hero-copy"><p class="kicker">01 / Женский фитбоксинг · Симферополь</p><h1 id="hero-title">СИЛА ТЕБЕ <span>К ЛИЦУ.</span></h1><p class="hero-editorial">Красота в движении. Сила внутри.</p><p class="lead">Фитбоксинг с Ферой Кайбуллаевой. Динамичные тренировки для женщин, которые хотят быть в форме, чувствовать себя сильнее и получать удовольствие от движения.</p><div class="hero-facts"><span>16+</span><span>60 минут</span><span>Без спаррингов</span></div><p class="fitboxing-hero-location">Симферополь · Героев Сталинграда, 6Д</p><div class="actions"><a class="btn" href="#booking">Записаться в приложении</a><a class="btn outline" href="#prices">Стоимость</a></div></div><figure class="fitboxing-player" id="fitboxing-hero-media">
-        <div class="fitboxing-player-frame">
-          <picture>
-            <img src="/assets/images/fitboxing-hero-85cd398ec5.webp" width="1600" height="900" alt="Фера Кайбуллаева в перчатках перед тренировкой по фитбоксингу" decoding="async" fetchpriority="high">
-          </picture>
-          <video id="fitboxing-video" width="1920" height="1080" muted playsinline loop preload="none"
-            data-desktop="/assets/video/fitboxing-desktop-d655dbf860.mp4"
-            aria-label="Ролик о фитбоксинге с Ферой Кайбуллаевой"></video>
-        </div>
-        <figcaption class="fitboxing-player-controls" hidden>
-          <span data-player-status role="status" hidden>Ролик не загрузился</span>
-          <button type="button" data-playback aria-controls="fitboxing-video">Воспроизвести</button>
-          <button type="button" data-sound aria-controls="fitboxing-video">Включить звук</button>
-          <a class="fitboxing-player-link" data-video-link href="/assets/video/fitboxing-desktop-d655dbf860.mp4" hidden>Открыть видео</a>
-        </figcaption>
-        <noscript><a class="fitboxing-player-link" href="/assets/video/fitboxing-desktop-d655dbf860.mp4">Смотреть ролик</a></noscript>
-      </figure></div></div></section>
+<section class="fitboxing-hero" aria-labelledby="hero-title"><div class="wrap"><a class="back" href="/#directions">← Все направления</a><div class="fitboxing-hero-grid"><div class="fitboxing-hero-copy"><p class="kicker">01 / Женский фитбоксинг · Симферополь</p><h1 id="hero-title">СИЛА ТЕБЕ <span>К ЛИЦУ.</span></h1><p class="hero-editorial">Красота в движении. Сила внутри.</p><p class="lead">Фитбоксинг с Ферой Кайбуллаевой. Динамичные тренировки для женщин, которые хотят быть в форме, чувствовать себя сильнее и получать удовольствие от движения.</p><div class="hero-facts"><span>16+</span><span>60 минут</span><span>Без спаррингов</span></div><p class="fitboxing-hero-location">Симферополь · Героев Сталинграда, 6Д</p><div class="actions"><a class="btn" href="#booking">Записаться в приложении</a><a class="btn outline" href="#prices">Стоимость</a></div></div><figure class="fitboxing-cover">
+  <a class="fitboxing-cover-link" id="fitboxing-video-trigger" href="/assets/video/fitboxing-desktop-d655dbf860.mp4" aria-label="Смотреть видео о фитбоксинге" aria-haspopup="dialog">
+    <img src="/assets/images/fitboxing-coach-54b77a2fa7.webp" width="941" height="1672" alt="Фера Кайбуллаева в красной спортивной форме и перчатках" decoding="async" fetchpriority="high">
+    <span class="fitboxing-cover-caption">
+      <span class="fitboxing-cover-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="fitboxing-cover-text"><strong>Смотреть видео</strong><small>Фитбоксинг с Ферой Кайбуллаевой</small></span>
+      <span class="fitboxing-cover-arrow" aria-hidden="true">↗</span>
+    </span>
+  </a>
+</figure></div></div></section>
 <div class="campaign-strip"><div class="wrap"><div><strong>60 минут</strong><small>Время для себя</small></div><div><strong>16+</strong><small>Женские группы</small></div><div><strong>Без спаррингов</strong><small>Можно начать с нуля</small></div><div><strong>от 500 ₽</strong><small>За занятие по абонементу</small></div></div></div>
 <section class="section paper" id="about"><div class="wrap"><div class="section-head"><div><p class="kicker signal">02 / О направлении</p><h2>ФИТНЕС<br>С ХАРАКТЕРОМ.</h2><p class="editorial" style="margin-top:18px">Не просто кардио.</p></div><p>Фитбоксинг соединяет фитнес, элементы ударной техники и работу всего тела. Здесь не нужно готовиться к рингу или кому-то что-то доказывать. Двигайся, развивай силу и выносливость, открывай новые возможности своего тела.</p></div><div class="benefits"><article class="benefit"><span class="num">01 / ТЕЛО</span><h3>Сильное тело</h3><p>Динамичная нагрузка на ноги, руки, плечи и мышцы корпуса помогает развивать общую физическую форму.</p></article><article class="benefit"><span class="num">02 / ЭНЕРГИЯ</span><h3>Эмоциональная перезагрузка</h3><p>Переключись с повседневных забот на движение, ритм и собственные ощущения.</p></article><article class="benefit"><span class="num">03 / КАРДИО</span><h3>Кардио без однообразия</h3><p>Работа с грушей, упражнения и связки делают тренировку разнообразной.</p></article><article class="benefit"><span class="num">04 / УВЕРЕННОСТЬ</span><h3>Сила внутри</h3><p>Осваивай новые движения и замечай свой прогресс — шаг за шагом.</p></article><article class="benefit"><span class="num">05 / КООРДИНАЦИЯ</span><h3>Красота движения</h3><p>Развивай баланс, координацию и контроль над телом.</p></article><article class="benefit"><span class="num">06 / КОМАНДА</span><h3>Вместе в ритме</h3><p>Женская группа, общая энергия и работа в парах без спаррингов.</p></article></div></div></section>
 <section class="section beginner" id="beginners"><div class="wrap beginner-grid"><div><p class="kicker">03 / Твоя первая тренировка</p><h2>НЕ ДЛЯ РИНГА.<br>ДЛЯ СЕБЯ.</h2><p class="editorial">Никогда не боксировала? И не нужно.</p><p class="lead">Начни с простых движений. Тренер поможет освоить базовую технику и подобрать нагрузку с учётом твоих возможностей.</p><ul class="beginner-list"><li>Женские групповые занятия от 16 лет</li><li>Опыт единоборств не обязателен</li><li>Работа с грушей и упражнения в парах</li><li>Без спаррингов и подготовки к соревнованиям</li></ul><div class="actions"><a class="btn dark" href="#booking">Хочу попробовать</a></div></div><figure><img src="/assets/images/fitboxing-emotion-42d22dd545.webp" width="914" height="1143" alt="Фера Кайбуллаева демонстрирует движение у груши" loading="lazy" decoding="async"></figure></div></section>
@@ -295,113 +318,64 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #e8
 <section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="kicker signal">11 / Перед первой тренировкой</p><h2>ЕСТЬ<br>ВОПРОСЫ?</h2><p class="editorial on-dark">Всё, что нужно знать.</p></div><div><details><summary>Нужен ли опыт бокса?</summary><p>Нет. Фитбоксинг подходит для знакомства с ударной техникой с нуля. Тренер помогает освоить базовые движения и подобрать нагрузку.</p></details><details><summary>Придётся ли драться?</summary><p>Нет. Это фитнес-направление, а не подготовка к соревнованиям. На занятиях есть работа с грушей и упражнения в парах, но нет спаррингов.</p></details><details><summary>Кто может посещать занятия?</summary><p>Женские групповые тренировки рассчитаны на участниц от 16 лет.</p></details><details><summary>Сколько длится занятие?</summary><p>60 минут: разминка, базовая техника, активная часть и заминка.</p></details><details><summary>Что взять на тренировку?</summary><p>Удобную спортивную одежду и собственные боксёрские перчатки. Экипировку участницы приобретают самостоятельно.</p></details><details><summary>Можно ли улучшить фигуру с помощью фитбоксинга?</summary><p>Регулярные тренировки развивают выносливость и силу и увеличивают физическую активность. Изменения состава тела зависят также от питания и образа жизни.</p></details><details><summary>Сколько стоит первое занятие?</summary><p>Разовое посещение стоит 1 000 ₽. Абонемент на 8 тренировок — 4 500 ₽, на 12 тренировок — 6 000 ₽.</p></details><details><summary>Где расписание и как записаться?</summary><p>Запись осуществляется через мобильное приложение «Линия спорта»: после публикации расписания выбери фитбоксинг и удобное занятие.</p></details><details><summary>Можно ли заниматься при ограничениях по здоровью?</summary><p>Если есть ограничения, заранее сообщи о них тренеру и при необходимости проконсультируйся с врачом.</p></details></div></div></section>
 <section class="final"><div class="wrap"><div><p class="kicker">12 / Твой первый шаг</p><h2 style="margin-top:18px">ОТКРОЙ<br>СВОЮ СИЛУ.</h2><p class="editorial on-dark">Сила тебе к лицу.</p><p class="lead">Женский фитбоксинг с Ферой Кайбуллаевой.</p></div><a class="btn white" href="#booking">Записаться в приложении</a></div></section>
 </main><footer class="footer"><div class="wrap"><a class="brand" href="/"><img src="/assets/images/fitboxing-logo-white-2d9c7b9250.webp" width="1024" height="238" alt="Линия спорта" loading="lazy"></a><div class="footer-links"><a href="/#directions">Все направления</a><a href="/clubs/heroes/">Клуб 6Д</a><a href="https://docs.liniyasporta.ru/">Документы</a><a href="tel:+79780225050">+7 978 022 50 50</a></div><span>© Линия спорта, Симферополь</span></div></footer><div class="mobile-cta"><a class="btn" href="#booking">Записаться в приложении</a></div>
+<dialog class="fitboxing-cinema" id="fitboxing-cinema" aria-labelledby="fitboxing-cinema-title">
+  <div class="fitboxing-cinema-top"><h2 class="fitboxing-cinema-title" id="fitboxing-cinema-title">Фитбоксинг с Ферой Кайбуллаевой</h2><button class="fitboxing-cinema-close" type="button" aria-label="Закрыть видео" autofocus>×</button></div>
+  <video id="fitboxing-cinema-video" width="1920" height="1080" controls playsinline preload="none" data-src="/assets/video/fitboxing-desktop-d655dbf860.mp4" aria-label="Рекламный ролик о фитбоксинге"></video>
+  <div class="fitboxing-cinema-bottom"><span class="fitboxing-cinema-status" role="status" hidden></span><a href="/assets/video/fitboxing-desktop-d655dbf860.mp4" target="_blank" rel="noopener">Открыть видео отдельно</a></div>
+</dialog>
 <script>
 (() => {
-  const player = document.getElementById('fitboxing-hero-media');
-  if (!player) return;
-
-  const video = player.querySelector('video');
-  const controls = player.querySelector('.fitboxing-player-controls');
-  const playButton = player.querySelector('[data-playback]');
-  const soundButton = player.querySelector('[data-sound]');
-  const status = player.querySelector('[data-player-status]');
-  const direct = player.querySelector('[data-video-link]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = !('IntersectionObserver' in window);
-  let requested = false;
-  let manuallyPaused = false;
-  let shownSource = '';
-
-  function selectedSource() {
-    return video.dataset.desktop;
-  }
-
-  function showState() {
-    playButton.textContent = video.paused ? 'Воспроизвести' : 'Пауза';
-    soundButton.textContent = video.muted ? 'Включить звук' : 'Выключить звук';
-  }
-
-  function start() {
-    const source = selectedSource();
-    if (source !== shownSource) {
-      shownSource = source;
-      delete video.dataset.visible;
-      video.src = source;
-      direct.href = source;
-    }
-    video.play().catch(showState);
-  }
-
-  function updatePlayback() {
-    const canAutoplay = !reducedMotion.matches && !navigator.connection?.saveData;
-    if (visible && !document.hidden && !manuallyPaused && (requested || canAutoplay)) {
-      start();
-    } else {
-      video.pause();
-    }
-  }
-
-  video.addEventListener('playing', () => {
-    video.dataset.visible = '';
-    status.hidden = true;
-    direct.hidden = true;
-    showState();
+  const trigger = document.getElementById('fitboxing-video-trigger');
+  const dialog = document.getElementById('fitboxing-cinema');
+  const video = document.getElementById('fitboxing-cinema-video');
+  const closeButton = dialog.querySelector('.fitboxing-cinema-close');
+  const status = dialog.querySelector('.fitboxing-cinema-status');
+  let originalOverflow = '';
+  let outsideDown = false;
+  function showMessage(message) { status.textContent = message; status.hidden = !message; }
+  trigger.addEventListener('click', event => {
+    if (typeof dialog.showModal !== 'function' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    originalOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    showMessage('');
+    if (!video.getAttribute('src')) video.src = video.dataset.src;
+    video.play().catch(() => { if (dialog.open && video.paused) showMessage('Нажмите кнопку воспроизведения в плеере.'); });
   });
-  video.addEventListener('pause', showState);
-  video.addEventListener('volumechange', showState);
-  video.addEventListener('error', () => {
-    delete video.dataset.visible;
-    status.hidden = false;
-    direct.hidden = false;
-    shownSource = '';
-    showState();
+  closeButton.addEventListener('click', () => dialog.close());
+  function isOutside(event) {
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+  }
+  dialog.addEventListener('pointerdown', event => { outsideDown = event.target === dialog && isOutside(event); });
+  dialog.addEventListener('click', event => { if (outsideDown && event.target === dialog && isOutside(event)) dialog.close(); outsideDown = false; });
+  dialog.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    showMessage('');
+    document.body.style.overflow = originalOverflow;
+    trigger.focus({preventScroll:true});
   });
-
-  playButton.addEventListener('click', () => {
-    if (!video.paused) {
-      manuallyPaused = true;
-      video.pause();
-      return;
-    }
-    manuallyPaused = false;
-    requested = true;
-    start();
-  });
-  soundButton.addEventListener('click', () => {
-    video.muted = !video.muted;
-    showState();
-    if (!video.muted && video.paused) {
-      manuallyPaused = false;
-      requested = true;
-      start();
-    }
-  });
-
-  reducedMotion.addEventListener('change', updatePlayback);
-  document.addEventListener('visibilitychange', updatePlayback);
-  controls.hidden = false;
-  showState();
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      updatePlayback();
-    }, { threshold: 0.12 }).observe(video.parentElement);
-
-    const sticky = document.querySelector('.mobile-cta');
+  video.addEventListener('playing', () => showMessage(''));
+  video.addEventListener('error', () => { if (dialog.open) showMessage('Видео не загрузилось. Откройте ролик отдельно.'); });
+  const sticky = document.querySelector('.mobile-cta');
+  const hero = document.querySelector('.fitboxing-hero');
+  const booking = document.getElementById('booking');
+  if (sticky && hero && booking && 'IntersectionObserver' in window) {
     sticky.hidden = true;
     const visibleSections = new Set();
-    const stickyObserver = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) visibleSections.add(entry.target);
         else visibleSections.delete(entry.target);
       }
       sticky.hidden = visibleSections.size > 0;
     });
-    stickyObserver.observe(document.querySelector('.fitboxing-hero'));
-    stickyObserver.observe(document.getElementById('booking'));
-  } else {
-    updatePlayback();
+    observer.observe(hero);
+    observer.observe(booking);
   }
 })();
 </script>
